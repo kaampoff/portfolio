@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Иван Князев (kaamp) — сайты и приложения для Windows</title>
+<meta name="description" content="Портфолио Ивана Князева (kaamp): сайты, веб-интерфейсы и настольные приложения для Windows на Python и Qt. 18 лет.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0B0C0E;
+    --bg-surface: #13151A;
+    --bg-surface-hover: #1A1D24;
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text-primary: #F3F4F6;
+    --text-secondary: #9CA3AF;
+    --accent: #10B981;
+    --accent-ink: #04150F;
+    --sky: #60A5FA;
+    --sky-soft: #7DD3FC;
+    --sky-light: #BAE6FD;
+    --amber: #F59E0B;
+    --rose: #FB7185;
+    --sans: 'Golos Text', sans-serif;
+    --mono: 'IBM Plex Mono', monospace;
+    --max: 1180px;
+    --pad: clamp(16px, 4vw, 32px);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  button { font: inherit; font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
+  .wrap { width: min(var(--max), calc(100% - var(--pad) * 2)); margin: 0 auto; }
+
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes dotPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.8); }
+  }
+  @keyframes cursorBlink {
+    0%, 45% { opacity: 1; }
+    46%, 100% { opacity: 0; }
+  }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .header-inner {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-weight: 650;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 9px;
+    height: 9px;
+    background: var(--sky-soft);
+    display: inline-block;
+    flex: none;
+  }
+  .header-nav {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+  .header-nav a {
+    text-decoration: none;
+    transition: color 150ms ease;
+    white-space: nowrap;
+  }
+  .header-nav a:hover { color: var(--sky-light); }
+  .header-nav a:hover { color: var(--sky-light); }
+
+  /* Shared sections */
+  section { border-bottom: 1px solid var(--border-subtle); }
+  .section-pad { padding: clamp(56px, 8vw, 96px) 0; }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--kicker-color, var(--sky-soft));
+    margin: 0 0 18px;
+  }
+  .kicker::before {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: var(--kicker-color, var(--sky));
+    display: inline-block;
+  }
+  h1, h2, h3, p { margin-top: 0; }
+  h2 {
+    font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    font-weight: 650;
+    margin-bottom: 16px;
+  }
+  .lead {
+    color: var(--text-secondary);
+    max-width: 62ch;
+    margin-bottom: 0;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 550;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 180ms ease;
+  }
+  .btn:hover { border-color: var(--sky); background: var(--bg-surface-hover); transform: translateY(-1px); }
+  .btn:not(.btn-primary):hover { color: var(--sky-light); background: rgba(96, 165, 250, 0.08); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 650;
+  }
+  .btn-primary:hover { background: #0ea672; border-color: #0ea672; color: var(--accent-ink); }
+  .arrow { font-family: var(--mono); font-size: 13px; }
+
+  /* Hero */
+  .hero { padding: clamp(44px, 6vw, 76px) 0 clamp(52px, 7vw, 88px); }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: clamp(32px, 5vw, 68px);
+    align-items: center;
+  }
+  .hero-grid > * { animation: heroIn 500ms ease both; }
+  .hero-grid > *:nth-child(2) { animation-delay: 90ms; }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    margin-bottom: 24px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex: none;
+    animation: dotPulse 2.4s ease-in-out infinite;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-weight: 680;
+    margin-bottom: 22px;
+  }
+  h1 span { display: block; }
+  h1 span:last-child { color: var(--sky-soft); }
+  .hero-copy {
+    color: var(--text-secondary);
+    font-size: clamp(1rem, 1.25vw, 1.08rem);
+    max-width: 62ch;
+    margin-bottom: 30px;
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  .hero-preview {
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    overflow: hidden;
+    transition: border-color 200ms ease;
+  }
+  .hero-preview:hover { border-color: rgba(96, 165, 250, 0.45); }
+  .preview-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 38px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(96, 165, 250, 0.05);
+    color: var(--sky-light);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .live-dot::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: dotPulse 2.4s ease-in-out infinite;
+  }
+  .hero-card-body { padding: clamp(22px, 3vw, 30px); border-bottom: 1px solid var(--border-subtle); }
+  .card-label { display: inline-block; color: var(--sky-soft); margin-bottom: 14px; }
+  .card-title {
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-weight: 620;
+    margin-bottom: 22px;
+    max-width: 22ch;
+  }
+  .code-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 14px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 7px;
+    background: var(--bg-primary);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .code-lines b { color: #F59E0B; font-weight: 500; }
+  .code-lines em { color: var(--accent); font-style: normal; }
+  .code-lines i { color: #60A5FA; font-style: normal; }
+  .code-cursor {
+    display: inline-block;
+    width: 7px;
+    height: 13px;
+    background: var(--accent);
+    vertical-align: -2px;
+    animation: cursorBlink 1.1s steps(1) infinite;
+  }
+  .card-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card-meta > div {
+    padding: 14px;
+    border-right: 1px solid var(--border-subtle);
+    min-width: 0;
+  }
+  .card-meta > div:last-child { border-right: 0; }
+  .meta-label { display: block; color: var(--text-secondary); font-size: 10.5px; margin-bottom: 4px; }
+  .card-meta strong { display: block; font-size: 13px; font-weight: 600; }
+  .card-meta > div:nth-child(1) strong { color: var(--sky-light); }
+  .card-meta > div:nth-child(2) strong { color: #6EE7B7; }
+  .card-meta > div:nth-child(3) strong { color: #FCD34D; }
+
+  /* Projects */
+  .section-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 24px 48px;
+    align-items: end;
+    margin-bottom: 32px;
+  }
+  .section-head .lead { padding-bottom: 4px; }
+  .project {
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    overflow: hidden;
+    transition: border-color 200ms ease;
+  }
+  .project:hover { border-color: var(--border-strong); }
+  .project-flag {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    margin-bottom: 16px;
+  }
+  .gallery {
+    border-right: 1px solid var(--border-subtle);
+    background: var(--bg-primary);
+    padding: 14px;
+    min-width: 0;
+  }
+  .gallery-main {
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg-surface);
+  }
+  .gallery-main img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+  .gallery-caption {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-top: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .thumb {
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: all 160ms ease;
+  }
+  .thumb:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  .thumb[aria-pressed="true"] { border-color: var(--accent); }
+  .thumb img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }
+
+  .project-body {
+    padding: clamp(22px, 3vw, 34px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .project-type { color: var(--sky-soft); margin-bottom: 14px; }
+  .project h3 {
+    font-size: clamp(1.75rem, 2.5vw, 2.3rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 650;
+    margin-bottom: 12px;
+  }
+  .project p { color: var(--text-secondary); font-size: 15px; max-width: 62ch; }
+  .project-points {
+    list-style: none;
+    margin: 2px 0 22px;
+    padding: 0;
+    width: 100%;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .project-points li {
+    padding: 9px 0 9px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 14px;
+    position: relative;
+  }
+  .project-points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 17px;
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 22px; }
+  .tags span {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding: 4px 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 4px;
+  }
+  .tags span:nth-child(4n+1) { color: #93C5FD; border-color: rgba(96, 165, 250, 0.28); background: rgba(96, 165, 250, 0.07); }
+  .tags span:nth-child(4n+2) { color: #6EE7B7; border-color: rgba(16, 185, 129, 0.28); background: rgba(16, 185, 129, 0.07); }
+  .tags span:nth-child(4n+3) { color: #FCD34D; border-color: rgba(245, 158, 11, 0.28); background: rgba(245, 158, 11, 0.07); }
+  .tags span:nth-child(4n) { color: #FDA4AF; border-color: rgba(251, 113, 133, 0.28); background: rgba(251, 113, 133, 0.07); }
+  .project-links { display: flex; flex-wrap: wrap; gap: 9px; margin-top: auto; }
+  .project-points strong { color: var(--text-primary); font-weight: 600; }
+
+  .project-secret {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    margin-top: 16px;
+    margin-bottom: 0;
+  }
+  .secret-visual {
+    padding: 14px;
+    background: var(--bg-primary);
+    border-right: 1px solid var(--border-subtle);
+    min-width: 0;
+  }
+  .secret-window {
+    position: relative;
+    min-height: 270px;
+    height: 100%;
+    border: 1px dashed rgba(251, 113, 133, 0.32);
+    border-radius: 8px;
+    background: #0F1115;
+    padding: 18px;
+    overflow: hidden;
+  }
+  .secret-window::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 1px;
+    background: rgba(251, 113, 133, 0.35);
+    animation: scanLine 4s linear infinite;
+  }
+  @keyframes scanLine {
+    from { top: 0; }
+    to { top: 100%; }
+  }
+  .secret-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #FDA4AF;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .secret-bars { display: flex; flex-direction: column; gap: 11px; margin-top: 28px; }
+  .secret-bars span {
+    display: block;
+    height: 12px;
+    border-radius: 4px;
+    background: var(--bg-surface-hover);
+    border: 1px solid var(--border-subtle);
+  }
+  .secret-bars span:nth-child(1) { width: 72%; }
+  .secret-bars span:nth-child(2) { width: 92%; }
+  .secret-bars span:nth-child(3) { width: 58%; background: rgba(251, 113, 133, 0.09); border-color: rgba(251, 113, 133, 0.25); }
+  .secret-bars span:nth-child(4) { width: 80%; }
+  .secret-bars span:nth-child(5) { width: 44%; }
+  .secret-lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 28px;
+    padding: 8px 10px;
+    border: 1px dashed rgba(251, 113, 133, 0.35);
+    border-radius: 6px;
+    color: #FDA4AF;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .secret-lock svg { width: 14px; height: 14px; flex: none; }
+  .btn-locked {
+    border-style: dashed;
+    color: var(--text-secondary);
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .bento-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 16px;
+  }
+  .module { display: flex; flex-direction: column; }
+  .module-media {
+    border-bottom: 1px solid var(--border-subtle);
+    overflow: hidden;
+  }
+  .module-media img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top left;
+    transition: transform 300ms ease;
+  }
+  .module:hover .module-media img { transform: scale(1.015); }
+  .module-body { padding: 22px; }
+  .module-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .module h3 { font-size: 1.35rem; letter-spacing: -0.02em; margin: 0; font-weight: 620; }
+  .module-tag { color: var(--sky-soft); font-family: var(--mono); font-size: 11px; }
+  .module p { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; max-width: 62ch; }
+  .module .tags { margin-bottom: 0; }
+
+  /* Stack explorer */
+  .stack-head { margin-bottom: 30px; }
+  .stack-explorer {
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 0.92fr) minmax(0, 1.25fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+  .stack-cats {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stack-cat-btn {
+    --cat-color: var(--accent);
+    --cat-soft: rgba(16, 185, 129, 0.12);
+    --cat-glow: rgba(16, 185, 129, 0.3);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 66px;
+    padding: 12px 14px;
+    text-align: left;
+    color: var(--text-primary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 240ms ease, transform 180ms ease;
+  }
+  .cat-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    border: 1px solid var(--cat-color);
+    border-radius: 9px;
+    background: var(--cat-soft);
+    color: var(--cat-color);
+    transition: box-shadow 240ms ease, transform 180ms ease;
+  }
+  .cat-icon svg { width: 20px; height: 20px; }
+  .cat-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+  .stack-cat-btn:hover {
+    border-color: var(--cat-color);
+    background: var(--bg-surface-hover);
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 1px var(--cat-soft), 0 12px 34px -18px var(--cat-glow);
+  }
+  .stack-cat-btn:hover .cat-icon { box-shadow: 0 0 24px var(--cat-glow); transform: scale(1.04); }
+  .stack-cat-btn[aria-pressed="true"] {
+    border-color: var(--cat-color);
+    background: var(--bg-surface-hover);
+    box-shadow: inset 0 0 0 1px var(--cat-soft), 0 0 36px -20px var(--cat-glow);
+  }
+  .stack-cat-btn[aria-pressed="true"] .cat-icon { box-shadow: 0 0 26px var(--cat-glow); }
+
+  .stack-skills {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    align-content: start;
+    padding: 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-surface);
+  }
+  .stack-skill {
+    --skill-color: var(--sky);
+    --skill-soft: rgba(96, 165, 250, 0.12);
+    --skill-glow: rgba(96, 165, 250, 0.32);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 11px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, box-shadow 240ms ease, transform 180ms ease, color 180ms ease;
+  }
+  .stack-skill::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex: none;
+    background: var(--skill-color);
+  }
+  .stack-skill:hover,
+  .stack-skill:focus-visible {
+    border-color: var(--skill-color);
+    background: var(--bg-surface-hover);
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 0 26px -10px var(--skill-glow), inset 0 0 0 1px var(--skill-soft);
+  }
+  .stack-skill[aria-pressed="true"] {
+    border-color: var(--skill-color);
+    background: var(--skill-soft);
+    box-shadow: 0 0 24px -12px var(--skill-glow);
+  }
+  .stack-skill:not([aria-pressed="true"]) { color: var(--text-primary); }
+
+  .stack-info {
+    --info-color: var(--sky-soft);
+    --info-soft: rgba(96, 165, 250, 0.12);
+    --info-glow: rgba(96, 165, 250, 0.32);
+    border: 1px solid var(--info-soft);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    padding: clamp(22px, 3vw, 32px);
+    min-height: 240px;
+    box-shadow: inset 0 0 0 1px var(--info-soft), 0 0 40px -30px var(--info-glow);
+    transition: border-color 240ms ease, box-shadow 240ms ease;
+  }
+  .stack-info .panel-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--info-color);
+    margin-bottom: 14px;
+  }
+  .stack-info h3 {
+    font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    font-weight: 640;
+    margin-bottom: 12px;
+  }
+  .stack-info p { color: var(--text-secondary); font-size: 15px; max-width: 62ch; margin-bottom: 20px; }
+  .stack-info .tags { margin-bottom: 0; }
+  .stack-info.is-changing h3,
+  .stack-info.is-changing p { animation: panelIn 180ms ease both; }
+
+  /* Terminal */
+  .terminal-section { padding: clamp(40px, 6vw, 64px) 0; }
+  .terminal {
+    border: 1px solid rgba(96, 165, 250, 0.2);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    overflow: hidden;
+    transition: border-color 200ms ease;
+  }
+  .terminal:hover { border-color: rgba(96, 165, 250, 0.42); }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-height: 38px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-primary);
+  }
+  .term-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+  .term-dot:first-child { background: var(--accent); }
+  .terminal-title { margin-left: 8px; margin-right: auto; color: var(--sky-light); font-family: var(--mono); font-size: 11px; }
+  .terminal-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .term-btn {
+    min-height: 25px;
+    padding: 0 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: all 160ms ease;
+  }
+  .term-btn:hover { border-color: var(--sky); color: var(--sky-light); background: rgba(96, 165, 250, 0.08); }
+  .term-btn[aria-pressed="true"] { border-color: var(--accent); color: #6EE7B7; background: rgba(16, 185, 129, 0.09); }
+  .terminal-body {
+    height: 168px;
+    padding: 14px 16px;
+    overflow: hidden;
+    background: #0E1014;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.75;
+    color: var(--text-secondary);
+  }
+  .terminal-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .terminal-prompt { color: var(--sky-soft); }
+  .terminal-line:nth-child(3n) .terminal-text { color: #A5C8F5; }
+  .terminal-line:nth-child(4n) .terminal-text { color: #86EFAC; }
+  .terminal-line:last-child::after {
+    content: "";
+    display: inline-block;
+    width: 6px;
+    height: 12px;
+    margin-left: 4px;
+    vertical-align: -2px;
+    background: var(--accent);
+    animation: cursorBlink 1.05s steps(1) infinite;
+  }
+
+  /* Contact */
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: start;
+  }
+  .contact-card {
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-surface);
+    overflow: hidden;
+  }
+  .contact-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .contact-row:last-child { border-bottom: 0; }
+  .contact-row .label { color: var(--sky-soft); font-size: 12px; margin-bottom: 2px; }
+  .contact-row .value { font-family: var(--mono); font-size: 13px; text-decoration: none; color: var(--text-primary); overflow-wrap: anywhere; }
+  a.value:hover { color: var(--sky-light); }
+
+  footer {
+    padding: 20px 0;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+  }
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .footer-links { display: flex; gap: 16px; }
+  .footer-links a { text-decoration: none; transition: color 150ms ease; }
+  .footer-links a:hover { color: var(--sky-light); }
+
+  @media (max-width: 920px) {
+    .hero-grid, .section-head, .project-flag, .project-secret, .stack-explorer, .contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .gallery { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+    .secret-visual { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+    .hero-preview { max-width: 720px; }
+    .bento-row { grid-template-columns: minmax(0, 1fr); }
+    .stack-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stack-info { min-height: 0; }
+  }
+
+  @media (max-width: 640px) {
+    .header-inner { gap: 10px; }
+    .header-nav { gap: 14px; font-size: 12px; }
+    .brand { font-size: 14px; gap: 7px; }
+    .hero { padding-top: 34px; }
+    .card-meta { grid-template-columns: minmax(0, 1fr); }
+    .card-meta > div { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
+    .card-meta > div:last-child { border-bottom: 0; }
+    .thumbs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .project-body { padding: 20px 16px; }
+    .module-body { padding: 18px 16px; }
+    .stack-skills { grid-template-columns: minmax(0, 1fr); }
+    .contact-row { flex-wrap: wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Иван Князев, на главную">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Иван Князев</span>
+    </a>
+    <nav class="header-nav" aria-label="Основная навигация">
+      <a href="#projects">Проекты</a>
+      <a href="#stack">Стек</a>
+      <a href="#contacts">Контакты</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="status"><span class="status-dot" aria-hidden="true"></span><span>Открыт к проектам · 18 лет</span></div>
+        <h1 id="hero-title"><span>Делаю сайты</span><span>и приложения</span></h1>
+        <p class="hero-copy">Мне 18 лет, я Иван Князев, ник kaamp. Собираю сайты и веб-интерфейсы — от адаптивной вёрстки до логики на сервере — и пишу настольные программы для Windows на Python и Qt. Флагманский проект — Slotar.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#projects">Смотреть проекты <span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="btn" href="#contacts">GitHub / Telegram <span class="arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <aside class="hero-preview" aria-label="Краткая карточка разработчика">
+        <div class="preview-bar">
+          <span>kaamp.dev</span>
+          <span class="live-dot">online</span>
+        </div>
+        <div class="hero-card-body">
+          <span class="card-label mono">Frontend / Desktop</span>
+          <p class="card-title">Сайты, интерфейсы и утилиты для Windows</p>
+          <div class="code-lines" aria-hidden="true">
+            <span><b>const</b> kaamp = { age: <em>18</em>, focus: <i>"web + desktop"</i> };</span>
+            <span><b>build</b>(<i>"fast"</i>, <i>"clean"</i>);</span>
+            <span class="code-cursor"></span>
+          </div>
+        </div>
+        <div class="card-meta">
+          <div><span class="meta-label mono">Ник</span><strong>kaamp</strong></div>
+          <div><span class="meta-label mono">Возраст</span><strong>18</strong></div>
+          <div><span class="meta-label mono">Фокус</span><strong>Web / Desktop</strong></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section-pad" id="projects" aria-labelledby="projects-title">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="kicker mono" style="--kicker-color:#7DD3FC">Проекты</p>
+          <h2 id="projects-title">Избранные проекты</h2>
+        </div>
+        <p class="lead">Флагманский проект — Slotar. Второй проект сейчас в закрытой разработке. Помимо них делаю сайты и веб-интерфейсы под задачи заказчика.</p>
+      </div>
+
+      <article class="project project-flag" id="project-slotar" aria-labelledby="slotar-title">
+        <div class="gallery" aria-label="Галерея Slotar">
+          <div class="gallery-main">
+            <img id="galleryImg" src="assets/shots/start.png" width="1440" height="900" alt="Главный экран Slotar">
+            <div class="gallery-caption"><span id="galleryCaption">Главная · плитки приложений</span><span class="mono">1440 × 900</span></div>
+          </div>
+          <div class="thumbs" role="group" aria-label="Выбор экрана Slotar">
+            <button class="thumb" type="button" data-caption="Главная · плитки приложений" aria-label="Показать главный экран" aria-pressed="true"><img src="assets/shots/start.png" width="1440" height="900" alt=""></button>
+            <button class="thumb" type="button" data-caption="Приложения · плитки и статус" aria-label="Показать экран приложений" aria-pressed="false"><img src="assets/shots/applications.png" width="1440" height="900" alt=""></button>
+            <button class="thumb" type="button" data-caption="Саундпад · звуки и микрофон" aria-label="Показать саундпад" aria-pressed="false"><img src="assets/shots/soundpad.png" width="1440" height="900" alt=""></button>
+            <button class="thumb" type="button" data-caption="SlX · захват области экрана" aria-label="Показать SlX" aria-pressed="false"><img src="assets/shots/slx.png" width="1440" height="900" alt=""></button>
+          </div>
+        </div>
+        <div class="project-body">
+          <span class="project-type mono">Флагман · Windows 10 / 11</span>
+          <h3 id="slotar-title">Slotar</h3>
+          <p>Пульт управления программами для тех, кто держит открытыми много приложений сразу. Включает и закрывает нужное плитками, следит за процессами и объединяет рабочие инструменты в одном окне.</p>
+          <ul class="project-points">
+            <li>Плитки приложений с запуском, закрытием и статусом процесса</li>
+            <li><strong>Свой аналог Soundpad</strong> — звуки с панели, виртуальный кабель и дублирование в микрофон</li>
+            <li>Скриншотер SlX, автокликер, мониторинг и пользовательские темы</li>
+          </ul>
+          <div class="tags" aria-label="Стек Slotar">
+            <span>Python</span><span>PySide6 / Qt</span><span>Win32 API</span><span>WASAPI</span><span>Inno Setup</span>
+          </div>
+          <div class="project-links">
+            <a class="btn btn-primary" href="https://github.com/kaampoff/Slotar/releases/download/v2.7.1/SlotarSetup.exe">Скачать <span class="arrow" aria-hidden="true">↓</span></a>
+            <a class="btn" href="https://github.com/kaampoff/Slotar">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+
+      <div class="bento-row">
+        <article class="project module" aria-labelledby="slx-title">
+          <div class="module-media">
+            <img src="assets/shots/slx.png" width="1440" height="900" alt="Оверлей SlX с выделением области экрана">
+          </div>
+          <div class="module-body">
+            <div class="module-top">
+              <h3 id="slx-title">SlX</h3>
+              <span class="module-tag mono">Модуль Slotar</span>
+            </div>
+            <p>Скриншотер, который запускается по горячей клавише и сразу даёт выделить область или рисовать по всему кадру. Выделенная зона сохраняется ровно в выбранных границах.</p>
+            <div class="tags"><span>Qt Widgets</span><span>Pillow</span><span>Global Hotkeys</span><span>Multi-monitor</span></div>
+          </div>
+        </article>
+        <article class="project module" aria-labelledby="soundpad-title">
+          <div class="module-media">
+            <img src="assets/shots/soundpad.png" width="1440" height="900" alt="Экран саундпада Slotar">
+          </div>
+          <div class="module-body">
+            <div class="module-top">
+              <h3 id="soundpad-title">Свой аналог Soundpad</h3>
+              <span class="module-tag mono">Модуль Slotar</span>
+            </div>
+            <p>Собственный саундпад: звуки с панели и горячих клавиш, вывод одновременно в наушники и виртуальный микрофон. Собеседники слышат то же, что и вы, без сторонних программ.</p>
+            <div class="tags"><span>sounddevice</span><span>WASAPI</span><span>WAV / MP3</span><span>Микшер</span></div>
+          </div>
+        </article>
+      </div>
+
+      <article class="project project-secret" aria-labelledby="secret-title">
+        <div class="secret-visual" aria-hidden="true">
+          <div class="secret-window">
+            <div class="secret-top"><span>project://classified</span><span>in progress</span></div>
+            <div class="secret-bars">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <div class="secret-lock">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+              <span>доступ откроется после релиза</span>
+            </div>
+          </div>
+        </div>
+        <div class="project-body">
+          <span class="project-type mono" style="color:#FDA4AF">В разработке · засекречено</span>
+          <h3 id="secret-title">Секретный проект</h3>
+          <p>Второй проект уже в работе, но детали закрыты до релиза. Известно только, что он готовится прямо сейчас и станет следующим крупным направлением после Slotar.</p>
+          <ul class="project-points">
+            <li>Активная разработка и закрытые тесты</li>
+            <li>Подробности и ссылки появятся после анонса</li>
+          </ul>
+          <div class="tags" aria-label="Статус проекта">
+            <span>Скоро</span><span>В работе</span><span>???</span>
+          </div>
+          <div class="project-links">
+            <span class="btn btn-locked" aria-disabled="true">Скоро <span class="arrow" aria-hidden="true">…</span></span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="section-pad" id="stack" aria-labelledby="stack-title">
+    <div class="wrap">
+      <div class="section-head stack-head">
+        <div>
+          <p class="kicker mono" style="--kicker-color:#6EE7B7">Стек</p>
+          <h2 id="stack-title">Чем работаю</h2>
+        </div>
+        <p class="lead">Нажмите на категорию — справа появятся навыки. Наведите на нужный навык, чтобы прочитать о нём справа.</p>
+      </div>
+      <div class="stack-explorer">
+        <div class="stack-cats" role="group" aria-label="Категории стека">
+          <button class="stack-cat-btn" type="button" data-cat="desktop" aria-pressed="true" style="--cat-color:#10B981;--cat-soft:rgba(16,185,129,.12);--cat-glow:rgba(16,185,129,.32)">
+            <span class="cat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="13" rx="2"></rect>
+                <path d="M8 21h8M12 17v4"></path>
+                <path d="M7 9h4M7 12h7"></path>
+              </svg>
+            </span>
+            <span class="cat-name">Desktop</span>
+          </button>
+          <button class="stack-cat-btn" type="button" data-cat="frontend" aria-pressed="false" style="--cat-color:#F59E0B;--cat-soft:rgba(245,158,11,.12);--cat-glow:rgba(245,158,11,.32)">
+            <span class="cat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <path d="M3 9h18"></path>
+                <path d="M7 13l2.2 2L7 17M12.5 17H17"></path>
+              </svg>
+            </span>
+            <span class="cat-name">Frontend</span>
+          </button>
+          <button class="stack-cat-btn" type="button" data-cat="backend" aria-pressed="false" style="--cat-color:#60A5FA;--cat-soft:rgba(96,165,250,.12);--cat-glow:rgba(96,165,250,.32)">
+            <span class="cat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="16" height="6" rx="1.5"></rect>
+                <rect x="4" y="14" width="16" height="6" rx="1.5"></rect>
+                <path d="M8 7h.01M8 17h.01M12 7h5M12 17h5"></path>
+              </svg>
+            </span>
+            <span class="cat-name">Backend &amp; API</span>
+          </button>
+          <button class="stack-cat-btn" type="button" data-cat="tools" aria-pressed="false" style="--cat-color:#FB7185;--cat-soft:rgba(251,113,133,.12);--cat-glow:rgba(251,113,133,.32)">
+            <span class="cat-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <path d="M7 9l3 3-3 3M12.5 15H17"></path>
+              </svg>
+            </span>
+            <span class="cat-name">Tools &amp; AI</span>
+          </button>
+        </div>
+
+        <div class="stack-skills" id="stackSkills" role="group" aria-label="Навыки"></div>
+
+        <div class="stack-info" id="stackInfo" aria-live="polite" style="--info-color:#6EE7B7;--info-soft:rgba(16,185,129,.24);--info-glow:rgba(16,185,129,.36)">
+          <span class="panel-label" id="stackInfoLabel">Desktop · Python</span>
+          <h3 id="stackInfoTitle">Python</h3>
+          <p id="stackInfoText">Основной язык: архитектура приложения, работа с файлами, процессами Windows и упаковка релизов.</p>
+          <div class="tags" id="stackInfoTags"><span>Python</span><span>PySide6</span><span>Qt Widgets</span><span>Win32 API</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-pad" id="contacts" aria-labelledby="contacts-title">
+    <div class="wrap contact-grid">
+      <div>
+        <p class="kicker mono" style="--kicker-color:#FDA4AF">Контакты</p>
+        <h2 id="contacts-title">Есть задача для сайта или Windows?</h2>
+        <p class="lead">Напишите коротко о задаче и желаемом результате. Отвечаю в течение рабочего дня, обычно быстрее.</p>
+      </div>
+      <div>
+        <div class="contact-card">
+          <div class="contact-row">
+            <div><div class="label">Email</div><a class="value" href="mailto:kaampoff@gmail.com">kaampoff@gmail.com</a></div>
+          </div>
+          <div class="contact-row">
+            <div><div class="label">Telegram</div><a class="value" href="https://t.me/yadappy" rel="noopener">@yadappy</a></div>
+          </div>
+          <div class="contact-row">
+            <div><div class="label">Discord</div><span class="value">kaamp</span></div>
+          </div>
+          <div class="contact-row">
+            <div><div class="label">GitHub</div><a class="value" href="https://github.com/kaampoff" rel="noopener">github.com/kaampoff</a></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="terminal-section" aria-label="Декоративный терминал">
+    <div class="wrap">
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="term-dot" aria-hidden="true"></span>
+          <span class="term-dot" aria-hidden="true"></span>
+          <span class="term-dot" aria-hidden="true"></span>
+          <span class="terminal-title">terminal</span>
+          <div class="terminal-actions" role="group" aria-label="Кнопки терминала">
+            <button class="term-btn" type="button" id="termPause" aria-pressed="false">Пауза</button>
+            <button class="term-btn" type="button" id="termSpeed" aria-pressed="false">Быстрее</button>
+            <button class="term-btn" type="button" id="termJoke">Шутка</button>
+            <button class="term-btn" type="button" id="termEgg">Пасхалка</button>
+            <button class="term-btn" type="button" id="termClear">Очистить</button>
+          </div>
+        </div>
+        <div class="terminal-body" id="terminalBody" aria-label="Работающий терминал"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="footer-links">
+      <a href="https://github.com/kaampoff" rel="noopener">GitHub</a>
+      <a href="https://t.me/yadappy" rel="noopener">Telegram</a>
+      <a href="#contacts">Discord</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var thumbs = document.querySelectorAll(".thumb");
+  var mainImg = document.getElementById("galleryImg");
+  var caption = document.getElementById("galleryCaption");
+
+  thumbs.forEach(function (thumb) {
+    thumb.addEventListener("click", function () {
+      var thumbImg = thumb.querySelector("img");
+      var src = thumbImg ? thumbImg.getAttribute("src") : "";
+      var text = thumb.getAttribute("data-caption") || "";
+      if (mainImg && src) {
+        mainImg.src = src;
+        mainImg.alt = text;
+      }
+      if (caption) caption.textContent = text;
+      thumbs.forEach(function (other) {
+        other.setAttribute("aria-pressed", other === thumb ? "true" : "false");
+      });
+    });
+  });
+
+  var stackData = {
+    desktop: {
+      label: "Desktop",
+      color: "#6EE7B7",
+      soft: "rgba(16, 185, 129, 0.24)",
+      glow: "rgba(16, 185, 129, 0.36)",
+      tags: ["Python", "PySide6", "Win32 API", "Inno Setup"],
+      skills: [
+        { name: "Python", text: "Основной язык: архитектура приложения, работа с файлами, процессами Windows и упаковка релизов." },
+        { name: "PySide6", text: "Современные интерфейсы на Qt: окна, списки, анимации и связь состояния с логикой." },
+        { name: "Qt Widgets", text: "Кастомные элементы управления, оверлеи, плитки и точная стилизация под тёмную тему." },
+        { name: "Win32 API", text: "Глобальные горячие клавиши, управление окнами, процессы и системные уведомления." },
+        { name: "Inno Setup", text: "Сборка установщика, ярлыки, задачи установки и автообновление приложения." }
+      ]
+    },
+    frontend: {
+      label: "Frontend",
+      color: "#FCD34D",
+      soft: "rgba(245, 158, 11, 0.24)",
+      glow: "rgba(245, 158, 11, 0.38)",
+      tags: ["HTML", "CSS", "JavaScript", "React"],
+      skills: [
+        { name: "HTML", text: "Семантическая структура страницы, доступность и аккуратная разметка без лишних обёрток." },
+        { name: "CSS", text: "Адаптивные сетки, типографика, состояния наведения и анимации без тяжёлых библиотек." },
+        { name: "JavaScript", text: "Интерактивные компоненты, галереи, копирование, локальные данные и плавная логика интерфейса." },
+        { name: "TypeScript", text: "Типизация состояния и компонентов, чтобы интерфейс было проще поддерживать и расширять." },
+        { name: "React", text: "Компонентный подход для больших интерфейсов, повторяемые блоки и предсказуемое состояние." }
+      ]
+    },
+    backend: {
+      label: "Backend & API",
+      color: "#93C5FD",
+      soft: "rgba(96, 165, 250, 0.24)",
+      glow: "rgba(96, 165, 250, 0.38)",
+      tags: ["Python", "FastAPI", "REST", "SQLite"],
+      skills: [
+        { name: "Python", text: "Серверная логика, обработка данных, интеграции и автоматизация." },
+        { name: "FastAPI", text: "REST-эндпоинты, валидация запросов и понятная документация API." },
+        { name: "REST", text: "Понятные адреса и ответы, разумные статусы и версионирование." },
+        { name: "SQLite", text: "Локальное хранение настроек и небольших данных без отдельного сервера." },
+        { name: "PostgreSQL", text: "Реляционные таблицы, запросы и хранение данных проекта." },
+        { name: "WebSocket", text: "Обмен сообщениями в реальном времени между клиентом и сервером." }
+      ]
+    },
+    tools: {
+      label: "Tools & AI",
+      color: "#FDA4AF",
+      soft: "rgba(251, 113, 133, 0.24)",
+      glow: "rgba(251, 113, 133, 0.38)",
+      tags: ["Git", "GitHub Actions", "pytest", "PowerShell"],
+      skills: [
+        { name: "Git", text: "Ветки, осмысленные коммиты и чистая история изменений." },
+        { name: "GitHub Actions", text: "Автосборка, тесты и публикация релизов по тегу." },
+        { name: "pytest", text: "Автотесты логики и интерфейсных сценариев до релиза." },
+        { name: "PowerShell", text: "Скрипты сборки, подготовки окружения и автоматизации рутины." },
+        { name: "Inno Setup", text: "Установщик Windows с нужными файлами и настройками." }
+      ]
+    }
+  };
+  var catButtons = document.querySelectorAll(".stack-cat-btn");
+  var stackSkillsEl = document.getElementById("stackSkills");
+  var stackInfo = document.getElementById("stackInfo");
+  var stackInfoLabel = document.getElementById("stackInfoLabel");
+  var stackInfoTitle = document.getElementById("stackInfoTitle");
+  var stackInfoText = document.getElementById("stackInfoText");
+  var stackInfoTags = document.getElementById("stackInfoTags");
+  var currentCategory = "desktop";
+  var skillButtons = [];
+
+  function slugify(text) {
+    return String(text).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function showSkill(skill) {
+    var category = stackData[currentCategory];
+    if (!category || !skill) return;
+    stackInfoLabel.textContent = category.label + " · " + skill.name;
+    stackInfoTitle.textContent = skill.name;
+    stackInfoText.textContent = skill.text;
+    stackInfoTags.innerHTML = "";
+    category.tags.forEach(function (tag) {
+      if (tag.toLowerCase() === skill.name.toLowerCase()) return;
+      var span = document.createElement("span");
+      span.textContent = tag;
+      stackInfoTags.appendChild(span);
+    });
+    stackInfoTags.hidden = stackInfoTags.children.length === 0;
+    stackInfo.classList.remove("is-changing");
+    void stackInfo.offsetWidth;
+    stackInfo.classList.add("is-changing");
+  }
+
+  function activateSkill(index) {
+    var category = stackData[currentCategory];
+    if (!category || !category.skills[index]) return;
+    skillButtons.forEach(function (button, buttonIndex) {
+      button.setAttribute("aria-pressed", buttonIndex === index ? "true" : "false");
+    });
+    showSkill(category.skills[index]);
+  }
+
+  function onSkillClick(event) {
+    var button = event.target.closest ? event.target.closest(".stack-skill") : null;
+    if (!button || !stackSkillsEl.contains(button)) return;
+    var index = Number(button.getAttribute("data-skill-index"));
+    if (!isNaN(index)) activateSkill(index);
+  }
+
+  if (stackSkillsEl) {
+    stackSkillsEl.addEventListener("click", onSkillClick);
+  }
+
+  function renderCategory(categoryKey) {
+    var category = stackData[categoryKey];
+    if (!category || !stackSkillsEl) return;
+    currentCategory = categoryKey;
+    stackInfo.style.setProperty("--info-color", category.color);
+    stackInfo.style.setProperty("--info-soft", category.soft);
+    stackInfo.style.setProperty("--info-glow", category.glow);
+    stackSkillsEl.innerHTML = "";
+    skillButtons = [];
+    category.skills.forEach(function (skill, index) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "stack-skill";
+      button.setAttribute("data-skill", slugify(skill.name));
+      button.setAttribute("data-skill-index", String(index));
+      button.textContent = skill.name;
+      button.style.setProperty("--skill-color", category.color);
+      button.style.setProperty("--skill-soft", category.soft);
+      button.style.setProperty("--skill-glow", category.glow);
+      button.setAttribute("aria-pressed", "false");
+      stackSkillsEl.appendChild(button);
+      skillButtons.push(button);
+    });
+    activateSkill(0);
+  }
+
+  catButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      catButtons.forEach(function (other) {
+        other.setAttribute("aria-pressed", other === button ? "true" : "false");
+      });
+      renderCategory(button.getAttribute("data-cat"));
+    });
+  });
+  renderCategory("desktop");
+
+  var terminalBody = document.getElementById("terminalBody");
+  if (terminalBody) {
+    var lines = [
+      "workspace: ready",
+      "resolving modules...",
+      "build: assets compiled",
+      "server: listening",
+      "GET / 200",
+      "watch: no errors",
+      "sync: state saved",
+      "cache: warm",
+      "task runner: idle",
+      "deploy: preview ready",
+      "lint: clean",
+      "index: files updated",
+      "queue: waiting for input",
+      "terminal: connected",
+      "signal: stable"
+    ];
+    var jokes = [
+      "debug: 99 bugs in the code, take one down, patch it around... 127 bugs in the code",
+      "git commit -m \"fix\" -> git commit -m \"final fix\" -> git commit -m \"really final\"",
+      "// работает на моей машине",
+      "coffee.exe запущен: осталось 2 кружки до релиза",
+      "warning: сон не найден, продолжаю сборку",
+      "sudo make me a sandwich: permission granted",
+      "404: дедлайн не найден, но проект жив",
+      "кнопка «сделать красиво» нажата, CSS удивлён",
+      "import inspiration; inspiration.load(\"на утро\")"
+    ];
+    var eggs = [
+      "classified: доступ к секретному проекту пока закрыт",
+      "classified: ключ найдётся после релиза",
+      "kaamp was here -> secret build queued",
+      "easter egg: попробуйте нажать на этот терминал ещё раз"
+    ];
+    var maxLines = 6;
+    var lineIndex = 0;
+    var lineText = "";
+    var charIndex = 0;
+    var currentText = null;
+    var timer = null;
+    var inView = true;
+    var paused = false;
+    var fast = false;
+
+    var pauseBtn = document.getElementById("termPause");
+    var speedBtn = document.getElementById("termSpeed");
+    var jokeBtn = document.getElementById("termJoke");
+    var eggBtn = document.getElementById("termEgg");
+    var clearBtn = document.getElementById("termClear");
+
+    function addLine(text, full) {
+      var line = document.createElement("div");
+      line.className = "terminal-line";
+      var prompt = document.createElement("span");
+      prompt.className = "terminal-prompt";
+      prompt.textContent = "$ ";
+      var textEl = document.createElement("span");
+      textEl.className = "terminal-text";
+      line.appendChild(prompt);
+      line.appendChild(textEl);
+      terminalBody.appendChild(line);
+      while (terminalBody.children.length > maxLines) {
+        terminalBody.removeChild(terminalBody.firstChild);
+      }
+      if (full) textEl.textContent = text;
+      return textEl;
+    }
+
+    function appendLine(full) {
+      lineText = lines[lineIndex % lines.length];
+      lineIndex += 1;
+      currentText = addLine(lineText, full);
+      charIndex = full ? lineText.length : 0;
+    }
+
+    function injectLine(text) {
+      currentText = addLine(text, true);
+      lineText = text;
+      charIndex = text.length;
+    }
+
+    function tick() {
+      if (!inView || paused) return;
+      if (!currentText || charIndex >= lineText.length) {
+        appendLine(false);
+      } else {
+        currentText.textContent += lineText.charAt(charIndex);
+        charIndex += 1;
+      }
+    }
+
+    function start() {
+      if (!timer && inView && !paused) {
+        timer = window.setInterval(tick, fast ? 55 : 110);
+      }
+    }
+
+    function stop() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function restart() {
+      stop();
+      start();
+    }
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener("click", function () {
+        paused = !paused;
+        pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
+        pauseBtn.textContent = paused ? "Продолжить" : "Пауза";
+        if (paused) stop(); else start();
+      });
+    }
+    if (speedBtn) {
+      speedBtn.addEventListener("click", function () {
+        fast = !fast;
+        speedBtn.setAttribute("aria-pressed", fast ? "true" : "false");
+        speedBtn.textContent = fast ? "Быстрее: вкл" : "Быстрее";
+        restart();
+      });
+    }
+    if (jokeBtn) {
+      jokeBtn.addEventListener("click", function () {
+        injectLine(jokes[Math.floor(Math.random() * jokes.length)]);
+      });
+    }
+    if (eggBtn) {
+      eggBtn.addEventListener("click", function () {
+        injectLine(eggs[Math.floor(Math.random() * eggs.length)]);
+      });
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener("click", function () {
+        terminalBody.innerHTML = "";
+        currentText = null;
+        charIndex = 0;
+        lineText = "";
+        lineIndex = 0;
+        appendLine(false);
+      });
+    }
+
+    appendLine(true);
+    appendLine(true);
+    appendLine(false);
+    start();
+
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          inView = entry.isIntersecting;
+          if (inView) start(); else stop();
+        });
+      }, { threshold: 0.05 });
+      observer.observe(terminalBody);
+    }
+  }
+})();
+</script>
+</body>
+</html>
