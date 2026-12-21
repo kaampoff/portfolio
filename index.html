@@ -755,6 +755,22 @@
   .contact-row .label { color: var(--sky-soft); font-size: 12px; margin-bottom: 2px; }
   .contact-row .value { font-family: var(--mono); font-size: 13px; text-decoration: none; color: var(--text-primary); overflow-wrap: anywhere; }
   a.value:hover { color: var(--sky-light); }
+  .contact-copy {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: color 150ms ease;
+  }
+  .contact-copy:hover { color: var(--sky-light); }
+  .contact-status { margin: 12px 0 0; color: var(--text-secondary); font-size: 12px; max-width: 62ch; }
+  .contact-status.is-copied { color: #6EE7B7; }
 
   footer {
     padding: 20px 0;
@@ -1037,18 +1053,19 @@
       <div>
         <div class="contact-card">
           <div class="contact-row">
-            <div><div class="label">Email</div><a class="value" href="mailto:kaampoff@gmail.com">kaampoff@gmail.com</a></div>
+            <div><div class="label">Email</div><button class="value contact-copy" type="button" data-copy="kaampoff@gmail.com" title="Нажмите, чтобы скопировать">kaampoff@gmail.com</button></div>
           </div>
           <div class="contact-row">
-            <div><div class="label">Telegram</div><a class="value" href="https://t.me/yadappy" rel="noopener">@yadappy</a></div>
+            <div><div class="label">Telegram</div><button class="value contact-copy" type="button" data-copy="@yadappy" title="Нажмите, чтобы скопировать">@yadappy</button></div>
           </div>
           <div class="contact-row">
-            <div><div class="label">Discord</div><span class="value">kaamp</span></div>
+            <div><div class="label">Discord</div><button class="value contact-copy" type="button" data-copy="kaamp" title="Нажмите, чтобы скопировать">kaamp</button></div>
           </div>
           <div class="contact-row">
             <div><div class="label">GitHub</div><a class="value" href="https://github.com/kaampoff" rel="noopener">github.com/kaampoff</a></div>
           </div>
         </div>
+        <p class="contact-status" id="contactStatus" role="status" aria-live="polite">Нажмите на email, Telegram или Discord, чтобы скопировать.</p>
       </div>
     </div>
   </section>
@@ -1254,6 +1271,44 @@
     });
   });
   renderCategory("desktop");
+
+  function copyContactText(text, onDone) {
+    var fallback = function () {
+      var area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.position = "fixed";
+      area.style.top = "0";
+      area.style.left = "0";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(area);
+      onDone(ok);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { onDone(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  var contactStatus = document.getElementById("contactStatus");
+  document.querySelectorAll(".contact-copy").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var value = button.getAttribute("data-copy") || "";
+      copyContactText(value, function (ok) {
+        if (contactStatus) {
+          contactStatus.textContent = ok ? "Скопировано: " + value : "Не удалось скопировать — выделите текст вручную.";
+          contactStatus.classList.toggle("is-copied", ok);
+        }
+      });
+    });
+  });
 
   var terminalBody = document.getElementById("terminalBody");
   if (terminalBody) {
