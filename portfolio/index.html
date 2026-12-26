@@ -883,6 +883,102 @@
   .cube-decode:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .cube-decode[hidden] { display: none; }
 
+  .secret-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    padding: clamp(14px, 4vw, 48px);
+    background: rgba(4, 6, 10, 0.9);
+    backdrop-filter: blur(12px);
+    overflow: auto;
+  }
+  .secret-overlay[hidden] { display: none; }
+  .secret-overlay.is-open .secret-window { animation: secretIn 420ms cubic-bezier(.2, .7, .2, 1) both; }
+  @keyframes secretIn {
+    0% { opacity: 0; transform: translateY(16px) scale(0.97); filter: blur(5px); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+  .secret-window {
+    width: min(960px, 100%);
+    min-height: min(72vh, 640px);
+    max-height: calc(100dvh - 28px);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(var(--sky-rgb), 0.35);
+    border-radius: 14px;
+    background: #0b0d12;
+    box-shadow: 0 0 140px -46px rgba(var(--accent-rgb), 0.65), inset 0 0 80px -56px rgba(var(--sky-rgb), 0.55);
+    overflow: hidden;
+  }
+  .secret-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(var(--sky-rgb), 0.05);
+    color: var(--sky-light);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .secret-close {
+    min-height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+  }
+  .secret-close:hover { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), 0.09); }
+  .secret-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .secret-content {
+    flex: 1;
+    padding: clamp(22px, 4vw, 46px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+    overflow: auto;
+  }
+  .secret-kicker { margin: 0; color: var(--sky-soft); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .secret-text {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-size: clamp(14px, 2vw, 20px);
+    line-height: 1.7;
+    color: var(--text-primary);
+  }
+  .secret-text.is-cipher {
+    color: #A5C8F5;
+    letter-spacing: 0.02em;
+    animation: cipherFlicker 7s steps(1) infinite;
+  }
+  .secret-text.is-guide {
+    font-family: var(--sans);
+    font-size: clamp(15px, 1.8vw, 18px);
+    line-height: 1.6;
+    color: var(--text-primary);
+  }
+  .secret-note { margin: 0; color: var(--text-secondary); font-family: var(--mono); font-size: 11px; }
+  @keyframes cipherFlicker {
+    0%, 96%, 100% { opacity: 1; }
+    97% { opacity: 0.55; }
+    98% { opacity: 1; }
+    99% { opacity: 0.7; }
+  }
+  html.secret-open, html.secret-open body { overflow: hidden; }
+
   /* Site motion */
   .project { transition: border-color 200ms ease, transform 240ms ease, box-shadow 260ms ease; }
   .project:hover { transform: translateY(-4px); border-color: rgba(var(--sky-rgb), 0.34); box-shadow: 0 22px 46px -32px rgba(0, 0, 0, 0.95); }
@@ -1097,6 +1193,8 @@
     .theme-panel { right: 12px; bottom: 68px; }
     .cube-stage { min-height: 250px; }
     .cube-answer { min-height: 72px; padding: 14px 15px; }
+    .secret-content { padding: 20px 16px; }
+    .secret-topbar { padding: 10px 12px; }
   }
 </style>
 </head>
@@ -1418,6 +1516,20 @@
   </div>
 </div>
 
+<div class="secret-overlay" id="secretOverlay" hidden>
+  <div class="secret-window" role="dialog" aria-modal="true" aria-labelledby="secretTitle">
+    <div class="secret-topbar">
+      <span id="secretTitle">encrypted transmission</span>
+      <button class="secret-close" id="secretClose" type="button">закрыть ×</button>
+    </div>
+    <div class="secret-content">
+      <p class="secret-kicker mono" id="secretKicker">// channel 07 · intercepted</p>
+      <pre class="secret-text mono is-cipher" id="secretText"></pre>
+      <p class="secret-note mono" id="secretNote"></p>
+    </div>
+  </div>
+</div>
+
 <script>
 (function () {
   var thumbs = document.querySelectorAll(".thumb");
@@ -1705,6 +1817,69 @@
     });
   });
 
+  var SECRET_CIPHER = "RnZ0YW55IHNiaGFxLiBHdXIgcGhvciB4YWJqZiB6YmVyIGd1bmEgdmcgZnViamYuIEd1ZXJyIHdieHJmIG5hcSBiYXIgcHludmUganZ5eSBlcmlybnkgZ3VyIHpuYWhueS4gWHJyYyBxdnRpdmF0Lg==";
+  var secretOverlay = document.getElementById("secretOverlay");
+  var secretTitle = document.getElementById("secretTitle");
+  var secretKicker = document.getElementById("secretKicker");
+  var secretText = document.getElementById("secretText");
+  var secretNote = document.getElementById("secretNote");
+  var secretClose = document.getElementById("secretClose");
+  var secretLastFocus = null;
+  var secretGuideText = [
+    "Секретное окно",
+    "Нажми «Пасхалка» в терминале внизу — откроется полноэкранное сообщение.",
+    "",
+    "Как расшифровать",
+    "1. Сначала декодируй текст из Base64.",
+    "2. Получится строка в ROT13 — прогони её через ROT13 ещё раз.",
+    "Встроенного декодера нет: переведи сам в любом внешнем инструменте.",
+    "",
+    "Эта инструкция",
+    "Открывается так: «Шутка» ×3, затем «Очистить»."
+  ].join("\n");
+
+  function openSecret(kind) {
+    if (!secretOverlay) return;
+    secretLastFocus = document.activeElement;
+    var isGuide = kind === "guide";
+    if (secretTitle) secretTitle.textContent = isGuide ? "hidden instruction" : "encrypted transmission";
+    if (secretKicker) secretKicker.textContent = isGuide ? "// внутренний файл" : "// channel 07 · intercepted";
+    if (secretText) {
+      secretText.classList.toggle("is-guide", isGuide);
+      secretText.classList.toggle("is-cipher", !isGuide);
+      secretText.textContent = isGuide ? secretGuideText : SECRET_CIPHER;
+    }
+    if (secretNote) secretNote.textContent = isGuide ? "// доступ только через кнопки терминала" : "";
+    secretOverlay.hidden = false;
+    secretOverlay.setAttribute("data-mode", isGuide ? "guide" : "cipher");
+    secretOverlay.classList.remove("is-open");
+    void secretOverlay.offsetWidth;
+    secretOverlay.classList.add("is-open");
+    document.documentElement.classList.add("secret-open");
+    if (secretClose) secretClose.focus();
+  }
+
+  function closeSecret() {
+    if (!secretOverlay || secretOverlay.hidden) return;
+    secretOverlay.hidden = true;
+    secretOverlay.classList.remove("is-open");
+    secretOverlay.removeAttribute("data-mode");
+    document.documentElement.classList.remove("secret-open");
+    if (secretLastFocus && secretLastFocus.focus) {
+      try { secretLastFocus.focus(); } catch (err) {}
+    }
+  }
+
+  if (secretClose) secretClose.addEventListener("click", closeSecret);
+  if (secretOverlay) {
+    secretOverlay.addEventListener("click", function (event) {
+      if (event.target === secretOverlay) closeSecret();
+    });
+  }
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && secretOverlay && !secretOverlay.hidden) closeSecret();
+  });
+
   var terminalBody = document.getElementById("terminalBody");
   if (terminalBody) {
     var lines = [
@@ -1756,6 +1931,7 @@
     var jokeBtn = document.getElementById("termJoke");
     var eggBtn = document.getElementById("termEgg");
     var clearBtn = document.getElementById("termClear");
+    var secretJokeCount = 0;
 
     function addLine(text, full) {
       var line = document.createElement("div");
@@ -1834,12 +2010,14 @@
     }
     if (jokeBtn) {
       jokeBtn.addEventListener("click", function () {
+        secretJokeCount = Math.min(secretJokeCount + 1, 3);
         injectLine(jokes[Math.floor(Math.random() * jokes.length)]);
       });
     }
     if (eggBtn) {
       eggBtn.addEventListener("click", function () {
         injectLine(eggs[Math.floor(Math.random() * eggs.length)]);
+        openSecret("cipher");
       });
     }
     if (clearBtn) {
@@ -1850,6 +2028,10 @@
         lineText = "";
         lineIndex = 0;
         appendLine(false);
+        if (secretJokeCount >= 3) {
+          openSecret("guide");
+        }
+        secretJokeCount = 0;
       });
     }
 
