@@ -850,20 +850,38 @@
     padding: 16px 18px;
     border-top: 1px solid var(--border-subtle);
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
   }
   .cube-answer.is-revealing { animation: cubeAnswerIn 520ms cubic-bezier(.2, .7, .2, 1) both; }
   @keyframes cubeAnswerIn {
     0% { opacity: 0; transform: translateY(10px) scale(0.985); filter: blur(3px); }
     100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
   }
-  .cube-answer-text { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-primary); overflow-wrap: anywhere; }
+  .cube-answer-text { margin: 0; font-size: 15px; line-height: 1.45; color: var(--text-primary); max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
   .cube-answer-text.is-placeholder {
     color: var(--text-secondary);
     font-family: var(--mono);
     font-size: 11px;
     letter-spacing: 0.03em;
   }
+  .cube-decode {
+    min-height: 26px;
+    padding: 0 10px;
+    border: 1px solid rgba(var(--sky-rgb), 0.32);
+    border-radius: 6px;
+    background: rgba(var(--sky-rgb), 0.07);
+    color: var(--sky-light);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, transform 180ms ease;
+  }
+  .cube-decode:hover { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), 0.1); transform: translateY(-1px); }
+  .cube-decode:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .cube-decode[hidden] { display: none; }
 
   /* Site motion */
   .project { transition: border-color 200ms ease, transform 240ms ease, box-shadow 260ms ease; }
@@ -1129,6 +1147,7 @@
         </div>
         <div class="cube-answer" id="cubeAnswer" aria-live="polite">
           <p class="cube-answer-text is-placeholder" id="cubeAnswerText">Нажми на куб — получишь случайный ответ.</p>
+          <button class="cube-decode" id="cubeDecode" type="button" hidden>Перевести</button>
         </div>
       </aside>
     </div>
@@ -1855,6 +1874,7 @@
   var cubeEl = document.getElementById("cube");
   var cubeAnswer = document.getElementById("cubeAnswer");
   var cubeAnswerText = document.getElementById("cubeAnswerText");
+  var cubeDecode = document.getElementById("cubeDecode");
 
   if (cubeStage && cubeEl) {
     var nonsenseAnswers = [
@@ -1919,6 +1939,88 @@
       }
     }
 
+    var bugWords = [
+      "code", "byte", "bug", "git", "dev", "web", "api", "css", "html", "json",
+      "node", "hash", "loop", "null", "root", "sudo", "data", "disk", "fork", "grep",
+      "http", "java", "linux", "merge", "regex", "stack", "token", "type", "unix", "wifi",
+      "debug", "cache", "pixel", "array", "queue", "async", "class", "frame", "logic", "macro",
+      "shell", "input", "cloud", "proxy", "cipher", "script", "worker", "buffer"
+    ];
+    var bugFonts = [
+      "var(--sans)", "var(--mono)", "Georgia, serif", "\"Times New Roman\", serif",
+      "\"Courier New\", monospace", "Consolas, monospace", "\"Trebuchet MS\", sans-serif",
+      "Verdana, sans-serif", "Impact, sans-serif", "\"Palatino Linotype\", serif",
+      "\"Comic Sans MS\", cursive", "\"Segoe Print\", cursive", "Tahoma, sans-serif"
+    ];
+    var morseCodes = {
+      a: ".-", b: "-...", c: "-.-.", d: "-..", e: ".", f: "..-.", g: "--.", h: "....",
+      i: "..", j: ".---", k: "-.-", l: ".-..", m: "--", n: "-.", o: "---", p: ".--.",
+      q: "--.-", r: ".-.", s: "...", t: "-", u: "..-", v: "...-", w: ".--", x: "-..-",
+      y: "-.--", z: "--.."
+    };
+    var symbolGlyphs = [
+      "★", "◆", "▲", "●", "■", "✦", "✧", "☾", "☀", "♣", "♠", "♦", "♫", "⚡", "✿", "❄",
+      "☂", "☯", "✪", "✹", "✸", "❖", "✜", "⌘", "⚙", "☘", "♜", "♞", "♛", "♝", "♟", "♚",
+      "✉", "✂", "✏", "✒", "✔", "✖", "✚", "✱", "✲", "✳", "✴", "✵", "✶", "✷", "✺", "✻",
+      "✼", "✽"
+    ];
+    var glitchGlyphs = [
+      "█", "▓", "▒", "░", "ψ", "ϟ", "¤", "§", "¥", "≠", "∞", "∆", "Ω", "☃", "☢", "⚡",
+      "✦", "✧", "☯", "❖", "⌘", "⚙", "♞", "♜", "♛", "♟", "✉", "✂", "✎", "✖", "✳", "✺",
+      "?", "0", "1", "#", "@", "%", "&", "$"
+    ];
+    var leetMap = { a: "4", b: "8", e: "3", g: "9", i: "1", l: "1", o: "0", s: "5", t: "7", z: "2" };
+
+    function randomBugItem(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function caesarShift(text, shift) {
+      return text.replace(/[a-z]/g, function (ch) {
+        var code = ch.charCodeAt(0) - 97;
+        return String.fromCharCode(((code + shift + 26) % 26) + 97);
+      });
+    }
+
+    function makeBugAnswer() {
+      var word = randomBugItem(bugWords);
+      var type = Math.floor(Math.random() * 10);
+      var text = word;
+
+      if (type === 0) {
+        text = word.split("").map(function (c) { return c.charCodeAt(0); }).join(" ");
+      } else if (type === 1) {
+        text = word.split("").map(function (c) {
+          return c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0");
+        }).join(" ");
+      } else if (type === 2) {
+        text = word.split("").map(function (c) {
+          return c.charCodeAt(0).toString(2).padStart(8, "0");
+        }).join(" ");
+      } else if (type === 3) {
+        text = window.btoa ? window.btoa(word) : word;
+      } else if (type === 4) {
+        text = word.split("").map(function (c) { return morseCodes[c] || ""; }).join(" ");
+      } else if (type === 5) {
+        text = caesarShift(word, 13);
+      } else if (type === 6) {
+        text = caesarShift(word, 3 + Math.floor(Math.random() * 21));
+      } else if (type === 7) {
+        text = word.split("").map(function (c) { return leetMap[c] || c; }).join("");
+      } else if (type === 8) {
+        text = word.split("").map(function (c) {
+          return symbolGlyphs[(c.charCodeAt(0) - 97) % symbolGlyphs.length];
+        }).join(" ");
+      } else {
+        var length = 14 + Math.floor(Math.random() * 20);
+        var glitch = [];
+        for (var g = 0; g < length; g += 1) glitch.push(randomBugItem(glitchGlyphs));
+        return { text: glitch.join(" "), decoded: null };
+      }
+
+      return { text: text, decoded: word };
+    }
+
     var absurdTimes = [
       "Вчера", "Завтра", "В полночь", "По вторникам", "Вверх ногами", "Без причины",
       "Наоборот", "Между делом", "Во сне", "На скорости света",
@@ -1978,20 +2080,36 @@
     }
 
     function pickCubeAnswer() {
-      var answer = cubeAnswers[Math.floor(Math.random() * cubeAnswers.length)];
+      var answer;
       var guard = 0;
-      while (answer === lastAnswer && guard < 12) {
-        answer = cubeAnswers[Math.floor(Math.random() * cubeAnswers.length)];
+      do {
+        if (Math.random() < 0.45) {
+          answer = makeBugAnswer();
+        } else {
+          answer = { text: cubeAnswers[Math.floor(Math.random() * cubeAnswers.length)], decoded: null };
+        }
         guard += 1;
-      }
-      lastAnswer = answer;
+      } while (answer.text === lastAnswer && guard < 15);
+      lastAnswer = answer.text;
       return answer;
     }
 
     function revealCubeAnswer() {
+      var answer = pickCubeAnswer();
       if (cubeAnswerText) {
         cubeAnswerText.classList.remove("is-placeholder");
-        cubeAnswerText.textContent = pickCubeAnswer();
+        cubeAnswerText.textContent = answer.text;
+        cubeAnswerText.style.fontFamily = randomBugItem(bugFonts);
+      }
+      if (cubeDecode) {
+        if (answer.decoded) {
+          cubeDecode.hidden = false;
+          cubeDecode.textContent = "Перевести";
+          cubeDecode.setAttribute("data-decoded", answer.decoded);
+        } else {
+          cubeDecode.hidden = true;
+          cubeDecode.removeAttribute("data-decoded");
+        }
       }
       if (cubeAnswer) {
         cubeAnswer.classList.remove("is-revealing");
@@ -2005,8 +2123,13 @@
       isSpinning = true;
       cubeStage.classList.add("is-spinning");
       if (cubeAnswer) cubeAnswer.classList.remove("is-revealing");
+      if (cubeDecode) {
+        cubeDecode.hidden = true;
+        cubeDecode.removeAttribute("data-decoded");
+      }
       if (cubeAnswerText) {
         cubeAnswerText.classList.add("is-placeholder");
+        cubeAnswerText.style.fontFamily = "";
         cubeAnswerText.textContent = "Крутим…";
       }
       cubeRy += 720 + Math.floor(Math.random() * 360) + 180;
@@ -2018,6 +2141,22 @@
         isSpinning = false;
         revealCubeAnswer();
       }, 1080);
+    }
+
+    if (cubeDecode) {
+      cubeDecode.addEventListener("click", function () {
+        var decoded = cubeDecode.getAttribute("data-decoded");
+        if (!decoded || !cubeAnswerText) return;
+        cubeAnswerText.textContent = decoded;
+        cubeAnswerText.classList.remove("is-placeholder");
+        cubeDecode.hidden = true;
+        cubeDecode.removeAttribute("data-decoded");
+        if (cubeAnswer) {
+          cubeAnswer.classList.remove("is-revealing");
+          void cubeAnswer.offsetWidth;
+          cubeAnswer.classList.add("is-revealing");
+        }
+      });
     }
 
     cubeStage.addEventListener("pointerdown", function (event) {
