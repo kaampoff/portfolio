@@ -1827,7 +1827,7 @@
   var secretLastFocus = null;
   var secretGuideText = [
     "Секретное окно",
-    "Нажми «Пасхалка» в терминале внизу — откроется полноэкранное сообщение.",
+    "Нажми «Пасхалка» 18 раз в терминале внизу — откроется полноэкранное сообщение.",
     "",
     "Как расшифровать",
     "1. Сначала декодируй текст из Base64.",
@@ -1835,7 +1835,7 @@
     "Встроенного декодера нет: переведи сам в любом внешнем инструменте.",
     "",
     "Эта инструкция",
-    "Открывается так: «Шутка» ×3, затем «Очистить»."
+    "Открывается так: 18 раз кликни по аватарке в шапке, затем «Очистить» в терминале."
   ].join("\n");
 
   function openSecret(kind) {
@@ -1879,6 +1879,14 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape" && secretOverlay && !secretOverlay.hidden) closeSecret();
   });
+
+  var secretBrandCount = 0;
+  var brandLink = document.querySelector(".brand");
+  if (brandLink) {
+    brandLink.addEventListener("click", function () {
+      secretBrandCount = Math.min(secretBrandCount + 1, 18);
+    });
+  }
 
   var terminalBody = document.getElementById("terminalBody");
   if (terminalBody) {
@@ -1931,7 +1939,7 @@
     var jokeBtn = document.getElementById("termJoke");
     var eggBtn = document.getElementById("termEgg");
     var clearBtn = document.getElementById("termClear");
-    var secretJokeCount = 0;
+    var secretEggCount = 0;
 
     function addLine(text, full) {
       var line = document.createElement("div");
@@ -2010,14 +2018,17 @@
     }
     if (jokeBtn) {
       jokeBtn.addEventListener("click", function () {
-        secretJokeCount = Math.min(secretJokeCount + 1, 3);
         injectLine(jokes[Math.floor(Math.random() * jokes.length)]);
       });
     }
     if (eggBtn) {
       eggBtn.addEventListener("click", function () {
         injectLine(eggs[Math.floor(Math.random() * eggs.length)]);
-        openSecret("cipher");
+        secretEggCount = Math.min(secretEggCount + 1, 18);
+        if (secretEggCount >= 18) {
+          secretEggCount = 0;
+          openSecret("cipher");
+        }
       });
     }
     if (clearBtn) {
@@ -2028,10 +2039,10 @@
         lineText = "";
         lineIndex = 0;
         appendLine(false);
-        if (secretJokeCount >= 3) {
+        if (secretBrandCount >= 18) {
           openSecret("guide");
         }
-        secretJokeCount = 0;
+        secretBrandCount = 0;
       });
     }
 
