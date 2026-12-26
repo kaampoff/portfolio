@@ -691,7 +691,21 @@
   }
   .term-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
   .term-dot:first-child { background: var(--accent); }
-  .terminal-title { margin-left: 8px; margin-right: auto; color: var(--sky-light); font-family: var(--mono); font-size: 11px; }
+  .terminal-title {
+    margin-left: 8px;
+    margin-right: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--sky-light);
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    text-align: left;
+    transition: color 180ms ease;
+  }
+  .terminal-title:hover { color: var(--accent); }
+  .terminal-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
   .terminal-actions { display: flex; flex-wrap: wrap; gap: 6px; }
   .term-btn {
     min-height: 25px;
@@ -731,6 +745,30 @@
     background: var(--accent);
     animation: cursorBlink 1.05s steps(1) infinite;
   }
+  .terminal-command {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--border-subtle);
+    background: #0E1014;
+  }
+  .terminal-command[hidden] { display: none; }
+  .terminal-command:focus-within { box-shadow: inset 0 0 0 1px rgba(var(--sky-rgb), 0.35); }
+  .terminal-command .terminal-prompt { font-family: var(--mono); font-size: 12px; flex: none; }
+  .terminal-input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .terminal-input::placeholder { color: var(--text-secondary); opacity: 0.7; }
 
   /* Hero interactive cube */
   .hero-cube {
@@ -971,6 +1009,16 @@
     color: var(--text-primary);
   }
   .secret-note { margin: 0; color: var(--text-secondary); font-family: var(--mono); font-size: 11px; }
+  .secret-overlay[data-mode="manual"] .secret-window {
+    border-color: var(--accent);
+    animation: secretIn 420ms cubic-bezier(.2, .7, .2, 1) both, manualGlow 4s ease-in-out 420ms infinite;
+  }
+  .secret-overlay[data-mode="manual"] .secret-topbar { color: var(--accent); border-bottom-color: rgba(var(--accent-rgb), 0.35); }
+  .secret-overlay[data-mode="manual"] .secret-text.is-guide { font-size: clamp(15px, 1.9vw, 19px); }
+  @keyframes manualGlow {
+    0%, 100% { box-shadow: 0 0 140px -46px rgba(var(--accent-rgb), 0.65), inset 0 0 80px -56px rgba(var(--sky-rgb), 0.55); }
+    50% { box-shadow: 0 0 190px -34px rgba(var(--accent-rgb), 0.95), inset 0 0 90px -46px rgba(var(--sky-rgb), 0.7); }
+  }
   @keyframes cipherFlicker {
     0%, 96%, 100% { opacity: 1; }
     97% { opacity: 0.55; }
@@ -1165,6 +1213,12 @@
     box-shadow: 0 0 14px -6px var(--option-glow);
   }
   .theme-option[aria-pressed="true"] .theme-swatch { border-color: #fff; }
+  .theme-option[hidden] { display: none; }
+  .theme-fab.is-secret-unlocked { animation: secretFabPulse 2.4s ease-in-out infinite; }
+  @keyframes secretFabPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); }
+    50% { box-shadow: 0 0 0 7px rgba(var(--accent-rgb), 0.16); }
+  }
 
   @media (max-width: 920px) {
     .hero-grid, .section-head, .project-flag, .project-secret, .stack-explorer, .contact-grid { grid-template-columns: minmax(0, 1fr); }
@@ -1455,7 +1509,7 @@
           <span class="term-dot" aria-hidden="true"></span>
           <span class="term-dot" aria-hidden="true"></span>
           <span class="term-dot" aria-hidden="true"></span>
-          <span class="terminal-title">terminal</span>
+          <button class="terminal-title" id="terminalTitle" type="button" aria-controls="terminalForm" aria-expanded="false" title="Командная строка">terminal</button>
           <div class="terminal-actions" role="group" aria-label="Кнопки терминала">
             <button class="term-btn" type="button" id="termPause" aria-pressed="false">Пауза</button>
             <button class="term-btn" type="button" id="termSpeed" aria-pressed="false">Быстрее</button>
@@ -1465,6 +1519,10 @@
           </div>
         </div>
         <div class="terminal-body" id="terminalBody" aria-label="Работающий терминал"></div>
+        <form class="terminal-command" id="terminalForm" hidden>
+          <span class="terminal-prompt mono" aria-hidden="true">$</span>
+          <input class="terminal-input mono" id="terminalInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="введи команду… help" aria-label="Команда терминала">
+        </form>
       </div>
     </div>
   </section>
@@ -1513,6 +1571,7 @@
     <button class="theme-option" type="button" data-theme="gruvbox" aria-pressed="false" style="--option-color:#FABD2F;--option-glow:rgba(250,189,47,.35)"><span class="theme-swatch" aria-hidden="true"></span>Gruvbox</button>
     <button class="theme-option" type="button" data-theme="solarized" aria-pressed="false" style="--option-color:#268BD2;--option-glow:rgba(38,139,210,.35)"><span class="theme-swatch" aria-hidden="true"></span>Solarized</button>
     <button class="theme-option" type="button" data-theme="githubdark" aria-pressed="false" style="--option-color:#58A6FF;--option-glow:rgba(88,166,255,.35)"><span class="theme-swatch" aria-hidden="true"></span>GitHub Dark</button>
+    <button class="theme-option" type="button" data-theme="classified" aria-pressed="false" hidden style="--option-color:#FF4D6D;--option-glow:rgba(255,77,109,.35)"><span class="theme-swatch" aria-hidden="true"></span>Classified</button>
   </div>
 </div>
 
@@ -1718,7 +1777,8 @@
     monokai: { name: "Monokai", vars: { "--accent": "#A6E22E", "--accent-ink": "#101A03", "--accent-hover": "#8BC91F", "--accent-rgb": "166, 226, 46", "--sky": "#66D9EF", "--sky-rgb": "102, 217, 239", "--sky-soft": "#FD971F", "--sky-light": "#F8F8F2" } },
     gruvbox: { name: "Gruvbox", vars: { "--accent": "#FABD2F", "--accent-ink": "#1A1405", "--accent-hover": "#E0A726", "--accent-rgb": "250, 189, 47", "--sky": "#83A598", "--sky-rgb": "131, 165, 152", "--sky-soft": "#FE8019", "--sky-light": "#EBDBB2" } },
     solarized: { name: "Solarized", vars: { "--accent": "#268BD2", "--accent-ink": "#03131F", "--accent-hover": "#1F78B8", "--accent-rgb": "38, 139, 210", "--sky": "#2AA198", "--sky-rgb": "42, 161, 152", "--sky-soft": "#B58900", "--sky-light": "#93A1A1" } },
-    githubdark: { name: "GitHub Dark", vars: { "--accent": "#58A6FF", "--accent-ink": "#061426", "--accent-hover": "#3C8CEC", "--accent-rgb": "88, 166, 255", "--sky": "#79C0FF", "--sky-rgb": "121, 192, 255", "--sky-soft": "#A5D6FF", "--sky-light": "#C9D1D9" } }
+    githubdark: { name: "GitHub Dark", vars: { "--accent": "#58A6FF", "--accent-ink": "#061426", "--accent-hover": "#3C8CEC", "--accent-rgb": "88, 166, 255", "--sky": "#79C0FF", "--sky-rgb": "121, 192, 255", "--sky-soft": "#A5D6FF", "--sky-light": "#C9D1D9" } },
+    classified: { name: "Classified", vars: { "--accent": "#FF4D6D", "--accent-ink": "#1A050A", "--accent-hover": "#FF758F", "--accent-rgb": "255, 77, 109", "--sky": "#38BDF8", "--sky-rgb": "56, 189, 248", "--sky-soft": "#7DD3FC", "--sky-light": "#E0F2FE" } }
   };
   var themeRoot = document.documentElement;
   var themeOptions = document.querySelectorAll(".theme-option");
@@ -1817,45 +1877,124 @@
     });
   });
 
-  var SECRET_CIPHER = "RnZ0YW55IHNiaGFxLiBHdXIgcGhvciB4YWJqZiB6YmVyIGd1bmEgdmcgZnViamYuIEd1ZXJyIHdieHJmIG5hcSBiYXIgcHludmUganZ5eSBlcmlybnkgZ3VyIHpuYWhueS4gWHJyYyBxdnRpdmF0Lg==";
+  var SECRET_PROGRESS_KEY = "kaamp-secret-progress";
+  var secretProgress = { stage: 0, words: [], themeUnlocked: false };
+  try {
+    var storedProgress = localStorage.getItem(SECRET_PROGRESS_KEY);
+    if (storedProgress) {
+      var parsedProgress = JSON.parse(storedProgress);
+      if (parsedProgress && typeof parsedProgress === "object") {
+        secretProgress.stage = Number(parsedProgress.stage) || 0;
+        if (Array.isArray(parsedProgress.words)) secretProgress.words = parsedProgress.words.slice(0, 50);
+        secretProgress.themeUnlocked = !!parsedProgress.themeUnlocked || secretProgress.stage >= 3;
+      }
+    }
+  } catch (err) {}
+  function saveSecretProgress() {
+    try { localStorage.setItem(SECRET_PROGRESS_KEY, JSON.stringify(secretProgress)); } catch (err) {}
+  }
+  function advanceSecretStage(stage) {
+    if (stage > secretProgress.stage) {
+      secretProgress.stage = stage;
+      saveSecretProgress();
+    }
+  }
+  function rememberSecretWord(word) {
+    var clean = String(word || "").toLowerCase().trim();
+    if (!clean) return;
+    if (secretProgress.words.indexOf(clean) === -1) {
+      secretProgress.words.push(clean);
+      if (secretProgress.words.length > 50) secretProgress.words = secretProgress.words.slice(-50);
+      saveSecretProgress();
+    }
+  }
+  function syncSecretThemeOption() {
+    if (secretThemeOption) {
+      secretThemeOption.hidden = !(secretProgress.themeUnlocked || secretProgress.stage >= 3);
+    }
+    if (themeFab && (secretProgress.themeUnlocked || secretProgress.stage >= 3)) {
+      themeFab.classList.add("is-secret-unlocked");
+    }
+  }
+  function unlockSecretTheme() {
+    secretProgress.themeUnlocked = true;
+    secretProgress.stage = Math.max(secretProgress.stage, 3);
+    saveSecretProgress();
+    syncSecretThemeOption();
+  }
+
+  var SECRET_CIPHER = "RnZ0YW55IHNiaGFxLiBHdXIgcGhvciB1dnFyZiBqYmVxZiB2YWZ2cXIgb2h0Zi4gUXJwYnFyIGJhciBqYmVxIGp2Z3UgZ3VyIG9oZ2diYSBuYXEgaGZyIHZnIHZhIGd1ciBncmV6dmFueS4gR3VyIGFya2cgeW5scmUgdmYgVVJLLg==";
+  var SECOND_CIPHER_HEX = "54 68 65 20 6D 61 6E 75 61 6C 20 77 61 6B 65 73 20 61 74 20 74 68 65 20 61 76 61 74 61 72 2E 20 45 69 67 68 74 65 65 6E 20 74 6F 75 63 68 65 73 2C 20 74 68 65 6E 20 65 72 61 73 65 2E 20 47 6F 20 62 61 63 6B 20 74 6F 20 74 68 65 20 74 65 72 6D 69 6E 61 6C 20 61 6E 64 20 74 79 70 65 3A 20 6F 70 65 6E 20 6D 61 6E 75 61 6C";
   var secretOverlay = document.getElementById("secretOverlay");
   var secretTitle = document.getElementById("secretTitle");
   var secretKicker = document.getElementById("secretKicker");
   var secretText = document.getElementById("secretText");
   var secretNote = document.getElementById("secretNote");
   var secretClose = document.getElementById("secretClose");
+  var secretThemeOption = document.querySelector('.theme-option[data-theme="classified"]');
+  syncSecretThemeOption();
   var secretLastFocus = null;
   var secretGuideText = [
     "Секретное окно",
-    "Нажми «Пасхалка» 18 раз в терминале внизу — откроется полноэкранное сообщение.",
+    "Нажми «Пасхалка» 18 раз в терминале внизу — откроется полноэкранный сигнал.",
     "",
-    "Как расшифровать",
-    "1. Сначала декодируй текст из Base64.",
-    "2. Получится строка в ROT13 — прогони её через ROT13 ещё раз.",
-    "Встроенного декодера нет: переведи сам в любом внешнем инструменте.",
+    "Командная строка",
+    "Кликни по слову terminal в шапке терминала — появится поле ввода.",
+    "Команды: help, dig, use <слово>, open manual, whoami, clear, exit.",
+    "",
+    "Путь",
+    "1. Сигнал: Base64 → ROT13. Внутри будет подсказка про куб и HEX.",
+    "2. На кубе поймай ответ-баг и нажми «Перевести» — получится IT-слово.",
+    "3. В терминале введи: use <слово>.",
+    "4. Расшифруй HEX-слой и выполни финальную команду.",
     "",
     "Эта инструкция",
     "Открывается так: 18 раз кликни по аватарке в шапке, затем «Очистить» в терминале."
   ].join("\n");
 
+  function buildManualText() {
+    var lastWord = secretProgress.words.length ? secretProgress.words[secretProgress.words.length - 1] : "—";
+    return [
+      "MANUAL UNLOCKED",
+      "",
+      "Ты прошёл весь путь до конца.",
+      "Слово-ключ: " + lastWord,
+      "",
+      "Что открылось:",
+      "• Секретная тема Classified добавлена в панель кастомизации.",
+      "• В терминале работают команды help, dig, use, open manual, whoami.",
+      "• Ты официально исследователь этого сайта.",
+      "",
+      "Спасибо, что копал дальше. — kaamp"
+    ].join("\n");
+  }
+
   function openSecret(kind) {
     if (!secretOverlay) return;
     secretLastFocus = document.activeElement;
     var isGuide = kind === "guide";
-    if (secretTitle) secretTitle.textContent = isGuide ? "hidden instruction" : "encrypted transmission";
-    if (secretKicker) secretKicker.textContent = isGuide ? "// внутренний файл" : "// channel 07 · intercepted";
+    var isHex = kind === "hex";
+    var isManual = kind === "manual";
+    var isText = isGuide || isManual;
+    if (secretTitle) secretTitle.textContent = isGuide ? "hidden instruction" : isHex ? "encrypted layer 02" : isManual ? "manual unlocked" : "encrypted transmission";
+    if (secretKicker) secretKicker.textContent = isGuide ? "// внутренний файл" : isHex ? "// hex stream · layer 02" : isManual ? "// доступ подтверждён" : "// channel 07 · intercepted";
     if (secretText) {
-      secretText.classList.toggle("is-guide", isGuide);
-      secretText.classList.toggle("is-cipher", !isGuide);
-      secretText.textContent = isGuide ? secretGuideText : SECRET_CIPHER;
+      secretText.classList.toggle("is-guide", isText);
+      secretText.classList.toggle("is-cipher", !isText);
+      secretText.textContent = isGuide ? secretGuideText : isHex ? SECOND_CIPHER_HEX : isManual ? buildManualText() : SECRET_CIPHER;
     }
-    if (secretNote) secretNote.textContent = isGuide ? "// доступ только через кнопки терминала" : "";
+    if (secretNote) secretNote.textContent = isGuide ? "// доступ только через кнопки терминала" : isHex ? "// HEX → текст" : isManual ? "// секретная тема разблокирована" : "";
     secretOverlay.hidden = false;
-    secretOverlay.setAttribute("data-mode", isGuide ? "guide" : "cipher");
+    secretOverlay.setAttribute("data-mode", isGuide ? "guide" : isHex ? "hex" : isManual ? "manual" : "cipher");
     secretOverlay.classList.remove("is-open");
     void secretOverlay.offsetWidth;
     secretOverlay.classList.add("is-open");
     document.documentElement.classList.add("secret-open");
+    if (isManual) {
+      unlockSecretTheme();
+      try { history.replaceState(null, "", "#manual"); } catch (err) {}
+    }
+    if (!isGuide) advanceSecretStage(isManual ? 3 : isHex ? 2 : 1);
     if (secretClose) secretClose.focus();
   }
 
@@ -1865,6 +2004,9 @@
     secretOverlay.classList.remove("is-open");
     secretOverlay.removeAttribute("data-mode");
     document.documentElement.classList.remove("secret-open");
+    if (location.hash === "#manual") {
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (err) {}
+    }
     if (secretLastFocus && secretLastFocus.focus) {
       try { secretLastFocus.focus(); } catch (err) {}
     }
@@ -1886,6 +2028,10 @@
     brandLink.addEventListener("click", function () {
       secretBrandCount = Math.min(secretBrandCount + 1, 18);
     });
+  }
+
+  if (location.hash === "#manual" && secretProgress.stage >= 3) {
+    window.setTimeout(function () { openSecret("manual"); }, 150);
   }
 
   var terminalBody = document.getElementById("terminalBody");
@@ -1939,14 +2085,17 @@
     var jokeBtn = document.getElementById("termJoke");
     var eggBtn = document.getElementById("termEgg");
     var clearBtn = document.getElementById("termClear");
+    var terminalTitle = document.getElementById("terminalTitle");
+    var terminalForm = document.getElementById("terminalForm");
+    var terminalInput = document.getElementById("terminalInput");
     var secretEggCount = 0;
 
-    function addLine(text, full) {
+    function addLine(text, full, prefix) {
       var line = document.createElement("div");
       line.className = "terminal-line";
       var prompt = document.createElement("span");
       prompt.className = "terminal-prompt";
-      prompt.textContent = "$ ";
+      prompt.textContent = prefix === undefined ? "$ " : prefix;
       var textEl = document.createElement("span");
       textEl.className = "terminal-text";
       line.appendChild(prompt);
@@ -1966,8 +2115,8 @@
       charIndex = full ? lineText.length : 0;
     }
 
-    function injectLine(text) {
-      currentText = addLine(text, true);
+    function injectLine(text, prefix) {
+      currentText = addLine(text, true, prefix);
       lineText = text;
       charIndex = text.length;
     }
@@ -1998,6 +2147,73 @@
     function restart() {
       stop();
       start();
+    }
+
+    function toggleTerminalInput(forceOpen) {
+      if (!terminalForm || !terminalInput) return;
+      var open = typeof forceOpen === "boolean" ? forceOpen : terminalForm.hidden;
+      terminalForm.hidden = !open;
+      if (terminalTitle) terminalTitle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        stop();
+        terminalInput.focus();
+      } else if (!paused) {
+        start();
+      }
+    }
+
+    function replyTerminal(text) {
+      injectLine(text, "> ");
+    }
+
+    function runTerminalCommand(raw) {
+      var command = raw.toLowerCase();
+      var parts = command.split(/\s+/);
+      var cmd = parts[0];
+      if (cmd === "help") {
+        replyTerminal("команды: help · dig · use <слово> · open manual · whoami · clear · exit");
+      } else if (cmd === "dig") {
+        if (secretProgress.stage <= 0) {
+          replyTerminal("сигнал ждёт: нажми «Пасхалка» 18 раз в терминале.");
+        } else if (secretProgress.stage === 1) {
+          replyTerminal("найди баг на кубе, нажми «Перевести» и введи: use <слово>.");
+        } else if (secretProgress.stage === 2) {
+          replyTerminal("декодируй HEX-слой и введи: open manual.");
+        } else {
+          replyTerminal("manual уже открыт. секретная тема ждёт в панели кастомизации.");
+        }
+      } else if (cmd === "use") {
+        var word = parts[1] ? parts[1].toLowerCase() : "";
+        if (!word) {
+          replyTerminal("использование: use <слово>");
+        } else if (secretProgress.words.indexOf(word) === -1) {
+          replyTerminal("слово «" + word + "» ещё не расшифровано в кубе.");
+        } else {
+          advanceSecretStage(2);
+          replyTerminal("ключ принят: " + word + ". открываю слой 02…");
+          window.setTimeout(function () { openSecret("hex"); }, 260);
+        }
+      } else if (command === "open manual" || (cmd === "open" && parts[1] === "manual")) {
+        if (secretProgress.stage < 2) {
+          replyTerminal("manual закрыт. сначала примени слово из куба: use <слово>.");
+        } else {
+          replyTerminal("manual открыт.");
+          window.setTimeout(function () { openSecret("manual"); }, 220);
+        }
+      } else if (cmd === "whoami") {
+        replyTerminal("kaamp · 18 лет · web + desktop · исследователь?");
+      } else if (cmd === "clear") {
+        terminalBody.innerHTML = "";
+        currentText = null;
+        charIndex = 0;
+        lineText = "";
+        lineIndex = 0;
+        appendLine(false);
+      } else if (cmd === "exit" || cmd === "close") {
+        toggleTerminalInput(false);
+      } else {
+        replyTerminal("неизвестная команда: " + raw + ". попробуй help.");
+      }
     }
 
     if (pauseBtn) {
@@ -2043,6 +2259,21 @@
           openSecret("guide");
         }
         secretBrandCount = 0;
+      });
+    }
+    if (terminalTitle && terminalForm) {
+      terminalTitle.addEventListener("click", function () {
+        toggleTerminalInput();
+      });
+    }
+    if (terminalForm && terminalInput) {
+      terminalForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var raw = terminalInput.value.trim();
+        terminalInput.value = "";
+        if (!raw) return;
+        injectLine(raw);
+        runTerminalCommand(raw);
       });
     }
 
@@ -2342,6 +2573,7 @@
         if (!decoded || !cubeAnswerText) return;
         cubeAnswerText.textContent = decoded;
         cubeAnswerText.classList.remove("is-placeholder");
+        rememberSecretWord(decoded);
         cubeDecode.hidden = true;
         cubeDecode.removeAttribute("data-decoded");
         if (cubeAnswer) {
