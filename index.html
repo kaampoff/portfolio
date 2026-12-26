@@ -669,68 +669,118 @@
   .stack-info.is-changing h3,
   .stack-info.is-changing p { animation: panelIn 180ms ease both; }
 
-  /* Terminal */
-  .terminal-section { padding: clamp(40px, 6vw, 64px) 0; }
-  .terminal {
-    border: 1px solid rgba(var(--sky-rgb), 0.2);
+  /* Interactive cube */
+  .cube-section { padding: clamp(44px, 6vw, 72px) 0; }
+  .cube-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: clamp(26px, 4.5vw, 60px); align-items: center; }
+  .cube-stage {
+    position: relative;
+    min-height: 330px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    background: var(--bg-surface);
+    display: grid;
+    place-items: center;
+    perspective: 900px;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    overflow: hidden;
+    transition: border-color 200ms ease, box-shadow 240ms ease;
+  }
+  .cube-stage:hover { border-color: rgba(var(--sky-rgb), 0.4); box-shadow: inset 0 0 60px -36px rgba(var(--sky-rgb), 0.5); }
+  .cube-stage.is-dragging { cursor: grabbing; }
+  .cube-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .cube-float { transform-style: preserve-3d; animation: cubeBob 5.2s ease-in-out infinite; }
+  .cube-stage.is-dragging .cube-float { animation-play-state: paused; }
+  @keyframes cubeBob {
+    0%, 100% { transform: translateY(6px); }
+    50% { transform: translateY(-8px); }
+  }
+  .cube {
+    width: 158px;
+    height: 158px;
+    position: relative;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--cube-rx, -22deg)) rotateY(var(--cube-ry, 28deg));
+    transition: transform 460ms cubic-bezier(.2, .75, .25, 1);
+  }
+  .cube-stage.is-dragging .cube { transition: none; }
+  .cube-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px solid rgba(var(--sky-rgb), 0.42);
+    border-radius: 10px;
+    background: rgba(19, 21, 26, 0.9);
+    color: var(--sky-light);
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-align: center;
+    backface-visibility: hidden;
+    box-shadow: inset 0 0 32px -22px rgba(var(--sky-rgb), 0.7);
+  }
+  .cube-face strong { font-family: var(--sans); font-size: 20px; font-weight: 650; letter-spacing: -0.02em; color: var(--text-primary); }
+  .cube-face.front { transform: rotateY(0deg) translateZ(79px); }
+  .cube-face.back { transform: rotateY(180deg) translateZ(79px); }
+  .cube-face.right { transform: rotateY(90deg) translateZ(79px); }
+  .cube-face.left { transform: rotateY(-90deg) translateZ(79px); }
+  .cube-face.top { transform: rotateX(90deg) translateZ(79px); }
+  .cube-face.bottom { transform: rotateX(-90deg) translateZ(79px); }
+  .cube-hint { position: absolute; left: 14px; bottom: 12px; color: var(--text-secondary); font-size: 10px; pointer-events: none; }
+  .cube-card {
+    border: 1px solid rgba(var(--sky-rgb), 0.26);
     border-radius: 10px;
     background: var(--bg-surface);
-    overflow: hidden;
-    transition: border-color 200ms ease;
+    padding: 18px;
+    min-height: 148px;
+    margin: 18px 0;
+    box-shadow: inset 0 0 0 1px rgba(var(--sky-rgb), 0.06), 0 0 36px -26px rgba(var(--accent-rgb), 0.6);
   }
-  .terminal:hover { border-color: rgba(var(--sky-rgb), 0.42); }
-  .terminal-bar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 7px;
-    min-height: 38px;
-    padding: 6px 14px;
-    border-bottom: 1px solid var(--border-subtle);
-    background: var(--bg-primary);
+  .cube-card.is-flipping { animation: factFlip 320ms ease both; }
+  @keyframes factFlip {
+    0% { opacity: 0; transform: translateY(7px) scale(0.99); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
   }
-  .term-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
-  .term-dot:first-child { background: var(--accent); }
-  .terminal-title { margin-left: 8px; margin-right: auto; color: var(--sky-light); font-family: var(--mono); font-size: 11px; }
-  .terminal-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-  .term-btn {
-    min-height: 25px;
-    padding: 0 8px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 5px;
-    background: transparent;
-    color: var(--text-secondary);
-    font-family: var(--mono);
-    font-size: 10.5px;
-    cursor: pointer;
-    transition: all 160ms ease;
-  }
-  .term-btn:hover { border-color: var(--sky); color: var(--sky-light); background: rgba(var(--sky-rgb), 0.08); }
-  .term-btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), 0.09); }
-  .terminal-body {
-    height: 168px;
-    padding: 14px 16px;
-    overflow: hidden;
-    background: #0E1014;
-    font-family: var(--mono);
-    font-size: 12px;
-    line-height: 1.75;
-    color: var(--text-secondary);
-  }
-  .terminal-line { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .terminal-prompt { color: var(--sky-soft); }
-  .terminal-line:nth-child(3n) .terminal-text { color: #A5C8F5; }
-  .terminal-line:nth-child(4n) .terminal-text { color: #86EFAC; }
-  .terminal-line:last-child::after {
+  .cube-card-label { display: block; color: var(--sky-soft); margin-bottom: 9px; }
+  .cube-fact { margin: 0; font-size: clamp(1rem, 1.6vw, 1.12rem); line-height: 1.45; color: var(--text-primary); max-width: 46ch; }
+  .cube-card-count { display: block; margin-top: 12px; color: var(--text-secondary); font-size: 10px; }
+  .cube-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .cube-counter { color: var(--text-secondary); font-size: 10.5px; }
+
+  /* Site motion */
+  .project { transition: border-color 200ms ease, transform 240ms ease, box-shadow 260ms ease; }
+  .project:hover { transform: translateY(-4px); border-color: rgba(var(--sky-rgb), 0.34); box-shadow: 0 22px 46px -32px rgba(0, 0, 0, 0.95); }
+  .gallery-main img { transition: transform 600ms cubic-bezier(.2, .7, .2, 1); }
+  .gallery:hover .gallery-main img { transform: scale(1.015); }
+  .btn .arrow { display: inline-block; transition: transform 200ms ease; }
+  .btn:hover .arrow { transform: translateX(3px); }
+  .brand-mark img { transition: transform 260ms ease; }
+  .brand:hover .brand-mark img { transform: scale(1.06) rotate(-3deg); }
+  .header-nav a { position: relative; }
+  .header-nav a::after {
     content: "";
-    display: inline-block;
-    width: 6px;
-    height: 12px;
-    margin-left: 4px;
-    vertical-align: -2px;
-    background: var(--accent);
-    animation: cursorBlink 1.05s steps(1) infinite;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 1px;
+    background: var(--sky);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 220ms ease;
   }
+  .header-nav a:hover::after { transform: scaleX(1); }
+  .theme-fab svg { transition: transform 240ms ease; }
+  .theme-fab:hover svg { transform: rotate(14deg); }
+  .js-anim .reveal {
+    transition: opacity 620ms cubic-bezier(.2, .7, .2, 1), translate 520ms cubic-bezier(.2, .7, .2, 1), transform 240ms ease, border-color 200ms ease, box-shadow 260ms ease;
+  }
+  .js-anim .reveal:not(.is-visible) { opacity: 0; translate: 0 18px; }
 
   /* Contact */
   .contact-grid {
@@ -890,7 +940,7 @@
   .theme-option[aria-pressed="true"] .theme-swatch { border-color: #fff; }
 
   @media (max-width: 920px) {
-    .hero-grid, .section-head, .project-flag, .project-secret, .stack-explorer, .contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-grid, .section-head, .project-flag, .project-secret, .stack-explorer, .contact-grid, .cube-layout { grid-template-columns: minmax(0, 1fr); }
     .gallery { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
     .secret-visual { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
     .hero-preview { max-width: 720px; }
@@ -914,6 +964,8 @@
     .contact-row { flex-wrap: wrap; }
     .theme-fab { right: 14px; bottom: 14px; width: 44px; height: 44px; }
     .theme-panel { right: 12px; bottom: 68px; }
+    .cube-stage { min-height: 280px; }
+    .cube-card { padding: 15px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -922,6 +974,7 @@
       transition: none !important;
       scroll-behavior: auto !important;
     }
+    .js-anim .reveal { opacity: 1 !important; transform: none !important; }
   }
 </style>
 </head>
@@ -1173,23 +1226,34 @@
     </div>
   </section>
 
-  <section class="terminal-section" aria-label="Декоративный терминал">
-    <div class="wrap">
-      <div class="terminal">
-        <div class="terminal-bar">
-          <span class="term-dot" aria-hidden="true"></span>
-          <span class="term-dot" aria-hidden="true"></span>
-          <span class="term-dot" aria-hidden="true"></span>
-          <span class="terminal-title">terminal</span>
-          <div class="terminal-actions" role="group" aria-label="Кнопки терминала">
-            <button class="term-btn" type="button" id="termPause" aria-pressed="false">Пауза</button>
-            <button class="term-btn" type="button" id="termSpeed" aria-pressed="false">Быстрее</button>
-            <button class="term-btn" type="button" id="termJoke">Шутка</button>
-            <button class="term-btn" type="button" id="termEgg">Пасхалка</button>
-            <button class="term-btn" type="button" id="termClear">Очистить</button>
+  <section class="cube-section" id="cube" aria-labelledby="cube-title">
+    <div class="wrap cube-layout">
+      <div class="cube-stage" id="cubeStage" role="button" tabindex="0" aria-label="Интерактивный 3D-куб: покрутите мышью и нажмите, чтобы получить новую информацию">
+        <div class="cube-float">
+          <div class="cube" id="cube" aria-hidden="true">
+            <div class="cube-face front"><strong>kaamp</strong><span>web + desktop</span></div>
+            <div class="cube-face back"><strong>18</strong><span>лет</span></div>
+            <div class="cube-face right"><strong>{ }</strong><span>frontend</span></div>
+            <div class="cube-face left"><strong>&lt;/&gt;</strong><span>desktop</span></div>
+            <div class="cube-face top"><strong>?</strong><span>нажми</span></div>
+            <div class="cube-face bottom"><strong>i</strong><span>обо всём</span></div>
           </div>
         </div>
-        <div class="terminal-body" id="terminalBody" aria-label="Работающий терминал"></div>
+        <span class="cube-hint mono">потяните · нажмите</span>
+      </div>
+      <div class="cube-info">
+        <p class="kicker mono" style="--kicker-color:var(--sky-soft)">Интерактив</p>
+        <h2 id="cube-title">Покрути куб — узнай что-то новое</h2>
+        <div class="cube-card" id="cubeCard" aria-live="polite">
+          <span class="cube-card-label mono" id="cubeFactLabel">Обо мне</span>
+          <p class="cube-fact" id="cubeFactText">Мне 18 лет, ник kaamp. Делаю сайты, веб-интерфейсы и настольные приложения для Windows.</p>
+          <span class="cube-card-count mono" id="cubeFactCount">01 / 12</span>
+        </div>
+        <p class="lead">Куб можно вращать мышью или пальцем. Каждое нажатие открывает новую карточку: факт обо мне, сегодняшнюю дату или что-то из мира технологий.</p>
+        <div class="cube-actions">
+          <button class="btn btn-primary" id="cubeNextBtn" type="button">Следующая карточка <span class="arrow" aria-hidden="true">→</span></button>
+          <span class="mono cube-counter" id="cubeCounter">12 карточек</span>
+        </div>
       </div>
     </div>
   </section>
@@ -1528,167 +1592,168 @@
     });
   });
 
-  var terminalBody = document.getElementById("terminalBody");
-  if (terminalBody) {
-    var lines = [
-      "workspace: ready",
-      "resolving modules...",
-      "build: assets compiled",
-      "server: listening",
-      "GET / 200",
-      "watch: no errors",
-      "sync: state saved",
-      "cache: warm",
-      "task runner: idle",
-      "deploy: preview ready",
-      "lint: clean",
-      "index: files updated",
-      "queue: waiting for input",
-      "terminal: connected",
-      "signal: stable"
+  /* ---------- Интерактивный куб и факты ---------- */
+  var cubeStage = document.getElementById("cubeStage");
+  var cubeEl = document.getElementById("cube");
+  var cubeCard = document.getElementById("cubeCard");
+  var cubeFactLabel = document.getElementById("cubeFactLabel");
+  var cubeFactText = document.getElementById("cubeFactText");
+  var cubeFactCount = document.getElementById("cubeFactCount");
+  var cubeCounter = document.getElementById("cubeCounter");
+  var cubeNextBtn = document.getElementById("cubeNextBtn");
+
+  if (cubeStage && cubeEl) {
+    var nowDate = new Date();
+    var weekdays = ["воскресенье", "понедельник", "вторник", "среда", "четверг", "пятница", "суббота"];
+    var months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+    var month = nowDate.getMonth();
+    var season = month === 11 || month === 0 || month === 1 ? "зима" : month <= 4 ? "весна" : month <= 7 ? "лето" : "осень";
+    var cubeFacts = [
+      { label: "Обо мне", text: "Мне 18 лет, ник kaamp. Делаю сайты, веб-интерфейсы и настольные приложения для Windows." },
+      { label: "Флагман", text: "Slotar — пульт управления приложениями для Windows: плитки, саундпад, скриншотер SlX и мониторинг." },
+      { label: "Вёрстка", text: "В вёрстке люблю плотную сетку, аккуратные отступы и адаптив от 375 до 1440 px без горизонтального скролла." },
+      { label: "Стек", text: "Из инструментов — HTML, CSS, JavaScript, React, Python, PySide6 и Qt. Для сайтов и приложений одновременно." },
+      { label: "Секрет", text: "Второй проект уже в работе и пока засекречен. Подробности появятся после релиза." },
+      { label: "Контакты", text: "Связаться можно в Telegram @yadappy, Discord kaamp или на kaampoff@gmail.com." },
+      { label: "Сегодня", text: "Сегодня " + nowDate.getDate() + " " + months[month] + " " + nowDate.getFullYear() + " года, " + weekdays[nowDate.getDay()] + ". На дворе " + season + " — хорошее время для нового проекта." },
+      { label: "Факт о технологиях", text: "Первый компьютерный баг — мотылёк, найденный в реле Harvard Mark II в 1947 году." },
+      { label: "Факт о вебе", text: "Первый сайт в мире — info.cern.ch — опубликован в 1991 году и работает до сих пор." },
+      { label: "Факт о CSS", text: "CSS появился в 1996 году, а медиазапросы для адаптивной вёрстки стали массовыми в 2010-х." },
+      { label: "Факт о Windows", text: "Windows 95 вышла 24 августа 1995 года — именно тогда кнопка «Пуск» стала классикой." },
+      { label: "Факт о словах", text: "Слово «робот» придумал Карел Чапек в пьесе R.U.R. в 1920 году." },
+      { label: "Факт о JavaScript", text: "В JavaScript NaN не равно даже самому себе: выражение NaN === NaN возвращает false." },
+      { label: "Факт о смайлике", text: "Первый смайлик :) предложил использовать Скотт Фалман в 1982 году." },
+      { label: "Почему куб", text: "Шесть граней — шесть направлений: веб, десктоп, дизайн, код, факты и немного магии." }
     ];
-    var jokes = [
-      "debug: 99 bugs in the code, take one down, patch it around... 127 bugs in the code",
-      "git commit -m \"fix\" -> git commit -m \"final fix\" -> git commit -m \"really final\"",
-      "// работает на моей машине",
-      "coffee.exe запущен: осталось 2 кружки до релиза",
-      "warning: сон не найден, продолжаю сборку",
-      "sudo make me a sandwich: permission granted",
-      "404: дедлайн не найден, но проект жив",
-      "кнопка «сделать красиво» нажата, CSS удивлён",
-      "import inspiration; inspiration.load(\"на утро\")"
-    ];
-    var eggs = [
-      "classified: доступ к секретному проекту пока закрыт",
-      "classified: ключ найдётся после релиза",
-      "kaamp was here -> secret build queued",
-      "easter egg: попробуйте нажать на этот терминал ещё раз"
-    ];
-    var maxLines = 6;
-    var lineIndex = 0;
-    var lineText = "";
-    var charIndex = 0;
-    var currentText = null;
-    var timer = null;
-    var inView = true;
-    var paused = false;
-    var fast = false;
+    var deck = [];
+    var deckIndex = -1;
+    var cubeRx = -22;
+    var cubeRy = 28;
+    var dragging = false;
+    var moved = false;
+    var startX = 0;
+    var startY = 0;
+    var lastX = 0;
+    var lastY = 0;
 
-    var pauseBtn = document.getElementById("termPause");
-    var speedBtn = document.getElementById("termSpeed");
-    var jokeBtn = document.getElementById("termJoke");
-    var eggBtn = document.getElementById("termEgg");
-    var clearBtn = document.getElementById("termClear");
-
-    function addLine(text, full) {
-      var line = document.createElement("div");
-      line.className = "terminal-line";
-      var prompt = document.createElement("span");
-      prompt.className = "terminal-prompt";
-      prompt.textContent = "$ ";
-      var textEl = document.createElement("span");
-      textEl.className = "terminal-text";
-      line.appendChild(prompt);
-      line.appendChild(textEl);
-      terminalBody.appendChild(line);
-      while (terminalBody.children.length > maxLines) {
-        terminalBody.removeChild(terminalBody.firstChild);
+    function shuffle(items) {
+      var copy = items.slice();
+      for (var i = copy.length - 1; i > 0; i -= 1) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
       }
-      if (full) textEl.textContent = text;
-      return textEl;
+      return copy;
     }
 
-    function appendLine(full) {
-      lineText = lines[lineIndex % lines.length];
-      lineIndex += 1;
-      currentText = addLine(lineText, full);
-      charIndex = full ? lineText.length : 0;
+    function applyCubeRotation() {
+      cubeEl.style.setProperty("--cube-rx", cubeRx.toFixed(1) + "deg");
+      cubeEl.style.setProperty("--cube-ry", cubeRy.toFixed(1) + "deg");
     }
 
-    function injectLine(text) {
-      currentText = addLine(text, true);
-      lineText = text;
-      charIndex = text.length;
-    }
-
-    function tick() {
-      if (!inView || paused) return;
-      if (!currentText || charIndex >= lineText.length) {
-        appendLine(false);
-      } else {
-        currentText.textContent += lineText.charAt(charIndex);
-        charIndex += 1;
+    function updateCubeFact() {
+      if (!deck.length) deck = shuffle(cubeFacts);
+      deckIndex += 1;
+      if (deckIndex >= deck.length) {
+        deck = shuffle(cubeFacts);
+        deckIndex = 0;
+      }
+      var fact = deck[deckIndex];
+      if (cubeFactLabel) cubeFactLabel.textContent = fact.label;
+      if (cubeFactText) cubeFactText.textContent = fact.text;
+      if (cubeFactCount) cubeFactCount.textContent = String(deckIndex + 1).padStart(2, "0") + " / " + String(deck.length).padStart(2, "0");
+      if (cubeCounter) cubeCounter.textContent = deck.length + " карточек";
+      if (cubeCard) {
+        cubeCard.classList.remove("is-flipping");
+        void cubeCard.offsetWidth;
+        cubeCard.classList.add("is-flipping");
       }
     }
 
-    function start() {
-      if (!timer && inView && !paused) {
-        timer = window.setInterval(tick, fast ? 55 : 110);
+    function nextCubeFact() {
+      updateCubeFact();
+      cubeRy += 90;
+      cubeRx += (Math.random() < 0.5 ? -7 : 7);
+      cubeRx = Math.max(-55, Math.min(55, cubeRx));
+      applyCubeRotation();
+    }
+
+    cubeStage.addEventListener("pointerdown", function (event) {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = lastX = event.clientX;
+      startY = lastY = event.clientY;
+      cubeStage.classList.add("is-dragging");
+      if (cubeStage.setPointerCapture) {
+        try { cubeStage.setPointerCapture(event.pointerId); } catch (err) {}
       }
-    }
-
-    function stop() {
-      if (timer) {
-        window.clearInterval(timer);
-        timer = null;
+    });
+    cubeStage.addEventListener("pointermove", function (event) {
+      if (!dragging) return;
+      var dx = event.clientX - lastX;
+      var dy = event.clientY - lastY;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      if (Math.abs(event.clientX - startX) + Math.abs(event.clientY - startY) > 4) moved = true;
+      cubeRy += dx * 0.55;
+      cubeRx -= dy * 0.45;
+      cubeRx = Math.max(-80, Math.min(80, cubeRx));
+      applyCubeRotation();
+    });
+    function endCubeDrag(event) {
+      if (!dragging) return;
+      dragging = false;
+      cubeStage.classList.remove("is-dragging");
+      if (cubeStage.releasePointerCapture) {
+        try { cubeStage.releasePointerCapture(event.pointerId); } catch (err) {}
       }
+      if (!moved) nextCubeFact();
     }
+    cubeStage.addEventListener("pointerup", endCubeDrag);
+    cubeStage.addEventListener("pointercancel", function (event) {
+      if (!dragging) return;
+      dragging = false;
+      cubeStage.classList.remove("is-dragging");
+      if (cubeStage.releasePointerCapture) {
+        try { cubeStage.releasePointerCapture(event.pointerId); } catch (err) {}
+      }
+    });
+    cubeStage.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        nextCubeFact();
+      }
+    });
+    if (cubeNextBtn) cubeNextBtn.addEventListener("click", nextCubeFact);
+    applyCubeRotation();
+    updateCubeFact();
+  }
 
-    function restart() {
-      stop();
-      start();
-    }
-
-    if (pauseBtn) {
-      pauseBtn.addEventListener("click", function () {
-        paused = !paused;
-        pauseBtn.setAttribute("aria-pressed", paused ? "true" : "false");
-        pauseBtn.textContent = paused ? "Продолжить" : "Пауза";
-        if (paused) stop(); else start();
-      });
-    }
-    if (speedBtn) {
-      speedBtn.addEventListener("click", function () {
-        fast = !fast;
-        speedBtn.setAttribute("aria-pressed", fast ? "true" : "false");
-        speedBtn.textContent = fast ? "Быстрее: вкл" : "Быстрее";
-        restart();
-      });
-    }
-    if (jokeBtn) {
-      jokeBtn.addEventListener("click", function () {
-        injectLine(jokes[Math.floor(Math.random() * jokes.length)]);
-      });
-    }
-    if (eggBtn) {
-      eggBtn.addEventListener("click", function () {
-        injectLine(eggs[Math.floor(Math.random() * eggs.length)]);
-      });
-    }
-    if (clearBtn) {
-      clearBtn.addEventListener("click", function () {
-        terminalBody.innerHTML = "";
-        currentText = null;
-        charIndex = 0;
-        lineText = "";
-        lineIndex = 0;
-        appendLine(false);
-      });
-    }
-
-    appendLine(true);
-    appendLine(true);
-    appendLine(false);
-    start();
-
+  /* ---------- Появление секций при прокрутке ---------- */
+  var reduceMotion = false;
+  try {
+    reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (err) {}
+  if (!reduceMotion) {
+    document.documentElement.classList.add("js-anim");
+    var revealItems = document.querySelectorAll(".section-head, .project, .stack-explorer, .contact-grid, .cube-layout");
+    var revealList = Array.prototype.slice.call(revealItems);
     if ("IntersectionObserver" in window) {
-      var observer = new IntersectionObserver(function (entries) {
+      var revealObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
-          inView = entry.isIntersecting;
-          if (inView) start(); else stop();
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            revealObserver.unobserve(entry.target);
+          }
         });
-      }, { threshold: 0.05 });
-      observer.observe(terminalBody);
+      }, { threshold: 0.12 });
+      revealList.forEach(function (item, index) {
+        item.classList.add("reveal");
+        item.style.transitionDelay = Math.min(index * 35, 180) + "ms";
+        revealObserver.observe(item);
+      });
     }
   }
 })();
