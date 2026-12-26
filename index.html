@@ -1925,6 +1925,12 @@
 
   var SECRET_CIPHER = "RnZ0YW55IHNiaGFxLiBHdXIgcGhvciB1dnFyZiBqYmVxZiB2YWZ2cXIgb2h0Zi4gUXJwYnFyIGJhciBqYmVxIGp2Z3UgZ3VyIG9oZ2diYSBuYXEgaGZyIHZnIHZhIGd1ciBncmV6dmFueS4gR3VyIGFya2cgeW5scmUgdmYgVVJLLg==";
   var SECOND_CIPHER_HEX = "54 68 65 20 6D 61 6E 75 61 6C 20 77 61 6B 65 73 20 61 74 20 74 68 65 20 61 76 61 74 61 72 2E 20 45 69 67 68 74 65 65 6E 20 74 6F 75 63 68 65 73 2C 20 74 68 65 6E 20 65 72 61 73 65 2E 20 47 6F 20 62 61 63 6B 20 74 6F 20 74 68 65 20 74 65 72 6D 69 6E 61 6C 20 61 6E 64 20 74 79 70 65 3A 20 6F 70 65 6E 20 6D 61 6E 75 61 6C";
+  var NEXT_SITE_URL = "https://slotarapp.github.io/";
+  var NEXT_SITE_CIPHER = window.btoa ? window.btoa(NEXT_SITE_URL) : NEXT_SITE_URL;
+  var TRANSFER_CODE = "S2-KAAMP-18";
+  var TRANSFER_CODE_HEX = TRANSFER_CODE.split("").map(function (c) {
+    return c.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0");
+  }).join(" ");
   var secretOverlay = document.getElementById("secretOverlay");
   var secretTitle = document.getElementById("secretTitle");
   var secretKicker = document.getElementById("secretKicker");
@@ -1947,6 +1953,7 @@
     "2. На кубе поймай ответ-баг и нажми «Перевести» — получится IT-слово.",
     "3. В терминале введи: use <слово>.",
     "4. Расшифруй HEX-слой и выполни финальную команду.",
+    "5. После open manual этап 1 пройден. Следующий адрес зашифрован в Base64, а код перехода спрятан в кубе на первом экране.",
     "",
     "Эта инструкция",
     "Открывается так: 18 раз кликни по аватарке в шапке, затем «Очистить» в терминале."
@@ -1955,17 +1962,20 @@
   function buildManualText() {
     var lastWord = secretProgress.words.length ? secretProgress.words[secretProgress.words.length - 1] : "—";
     return [
-      "MANUAL UNLOCKED",
+      "STAGE 01 COMPLETE",
       "",
-      "Ты прошёл весь путь до конца.",
+      "Вы прошли 1 этап. Ищите дальше.",
       "Слово-ключ: " + lastWord,
       "",
-      "Что открылось:",
-      "• Секретная тема Classified добавлена в панель кастомизации.",
-      "• В терминале работают команды help, dig, use, open manual, whoami.",
-      "• Ты официально исследователь этого сайта.",
+      "Следующий адрес (Base64):",
+      NEXT_SITE_CIPHER,
       "",
-      "Спасибо, что копал дальше. — kaamp"
+      "Код перехода зашифрован на первом экране — нажми на куб.",
+      "Расшифруй его и введи на следующем сайте.",
+      "",
+      "Секретная тема Classified уже доступна в панели кастомизации.",
+      "",
+      "— kaamp"
     ].join("\n");
   }
 
@@ -1976,14 +1986,14 @@
     var isHex = kind === "hex";
     var isManual = kind === "manual";
     var isText = isGuide || isManual;
-    if (secretTitle) secretTitle.textContent = isGuide ? "hidden instruction" : isHex ? "encrypted layer 02" : isManual ? "manual unlocked" : "encrypted transmission";
-    if (secretKicker) secretKicker.textContent = isGuide ? "// внутренний файл" : isHex ? "// hex stream · layer 02" : isManual ? "// доступ подтверждён" : "// channel 07 · intercepted";
+    if (secretTitle) secretTitle.textContent = isGuide ? "hidden instruction" : isHex ? "encrypted layer 02" : isManual ? "stage 01 complete" : "encrypted transmission";
+    if (secretKicker) secretKicker.textContent = isGuide ? "// внутренний файл" : isHex ? "// hex stream · layer 02" : isManual ? "// этап 1 пройден · ищите дальше" : "// channel 07 · intercepted";
     if (secretText) {
       secretText.classList.toggle("is-guide", isText);
       secretText.classList.toggle("is-cipher", !isText);
       secretText.textContent = isGuide ? secretGuideText : isHex ? SECOND_CIPHER_HEX : isManual ? buildManualText() : SECRET_CIPHER;
     }
-    if (secretNote) secretNote.textContent = isGuide ? "// доступ только через кнопки терминала" : isHex ? "// HEX → текст" : isManual ? "// секретная тема разблокирована" : "";
+    if (secretNote) secretNote.textContent = isGuide ? "// доступ только через кнопки терминала" : isHex ? "// HEX → текст" : isManual ? "// этап 1 пройден · тема Classified разблокирована" : "";
     secretOverlay.hidden = false;
     secretOverlay.setAttribute("data-mode", isGuide ? "guide" : isHex ? "hex" : isManual ? "manual" : "cipher");
     secretOverlay.classList.remove("is-open");
@@ -2180,7 +2190,7 @@
         } else if (secretProgress.stage === 2) {
           replyTerminal("декодируй HEX-слой и введи: open manual.");
         } else {
-          replyTerminal("manual уже открыт. секретная тема ждёт в панели кастомизации.");
+          replyTerminal("этап 1 пройден. ищи следующий адрес в мануале и код перехода — в кубе на первом экране.");
         }
       } else if (cmd === "use") {
         var word = parts[1] ? parts[1].toLowerCase() : "";
@@ -2497,6 +2507,7 @@
     var spinTimer = null;
     var isSpinning = false;
     var lastAnswer = "";
+    var transferShown = false;
 
     function applyCubeRotation() {
       cubeEl.style.setProperty("--cube-rx", cubeRx.toFixed(1) + "deg");
@@ -2504,6 +2515,11 @@
     }
 
     function pickCubeAnswer() {
+      if (secretProgress.stage >= 3 && !transferShown) {
+        transferShown = true;
+        lastAnswer = TRANSFER_CODE_HEX;
+        return { text: TRANSFER_CODE_HEX, decoded: null };
+      }
       var answer;
       var guard = 0;
       do {
