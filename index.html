@@ -828,6 +828,9 @@
     bottom: 80px;
     z-index: 45;
     width: min(290px, calc(100vw - 32px));
+    max-height: min(480px, calc(100vh - 110px));
+    overflow-y: auto;
+    scrollbar-width: thin;
     padding: 14px;
     border: 1px solid rgba(var(--sky-rgb), 0.32);
     border-radius: 12px;
@@ -1226,6 +1229,15 @@
     <button class="theme-option" type="button" data-theme="teal" aria-pressed="false" style="--option-color:#2DD4BF;--option-glow:rgba(45,212,191,.35)"><span class="theme-swatch" aria-hidden="true"></span>Бирюза</button>
     <button class="theme-option" type="button" data-theme="red" aria-pressed="false" style="--option-color:#F87171;--option-glow:rgba(248,113,113,.35)"><span class="theme-swatch" aria-hidden="true"></span>Красная</button>
     <button class="theme-option" type="button" data-theme="graphite" aria-pressed="false" style="--option-color:#E5E7EB;--option-glow:rgba(229,231,235,.35)"><span class="theme-swatch" aria-hidden="true"></span>Графит</button>
+    <button class="theme-option" type="button" data-theme="nord" aria-pressed="false" style="--option-color:#88C0D0;--option-glow:rgba(136,192,208,.35)"><span class="theme-swatch" aria-hidden="true"></span>Nord</button>
+    <button class="theme-option" type="button" data-theme="dracula" aria-pressed="false" style="--option-color:#BD93F9;--option-glow:rgba(189,147,249,.35)"><span class="theme-swatch" aria-hidden="true"></span>Dracula</button>
+    <button class="theme-option" type="button" data-theme="tokyonight" aria-pressed="false" style="--option-color:#7AA2F7;--option-glow:rgba(122,162,247,.35)"><span class="theme-swatch" aria-hidden="true"></span>Tokyo Night</button>
+    <button class="theme-option" type="button" data-theme="catppuccin" aria-pressed="false" style="--option-color:#CBA6F7;--option-glow:rgba(203,166,247,.35)"><span class="theme-swatch" aria-hidden="true"></span>Catppuccin</button>
+    <button class="theme-option" type="button" data-theme="onedark" aria-pressed="false" style="--option-color:#61AFEF;--option-glow:rgba(97,175,239,.35)"><span class="theme-swatch" aria-hidden="true"></span>One Dark</button>
+    <button class="theme-option" type="button" data-theme="monokai" aria-pressed="false" style="--option-color:#A6E22E;--option-glow:rgba(166,226,46,.35)"><span class="theme-swatch" aria-hidden="true"></span>Monokai</button>
+    <button class="theme-option" type="button" data-theme="gruvbox" aria-pressed="false" style="--option-color:#FABD2F;--option-glow:rgba(250,189,47,.35)"><span class="theme-swatch" aria-hidden="true"></span>Gruvbox</button>
+    <button class="theme-option" type="button" data-theme="solarized" aria-pressed="false" style="--option-color:#268BD2;--option-glow:rgba(38,139,210,.35)"><span class="theme-swatch" aria-hidden="true"></span>Solarized</button>
+    <button class="theme-option" type="button" data-theme="githubdark" aria-pressed="false" style="--option-color:#58A6FF;--option-glow:rgba(88,166,255,.35)"><span class="theme-swatch" aria-hidden="true"></span>GitHub Dark</button>
   </div>
 </div>
 
@@ -1408,7 +1420,16 @@
     lime: { name: "Лайм", vars: { "--accent": "#A3E635", "--accent-ink": "#101B02", "--accent-hover": "#84CC16", "--accent-rgb": "163, 230, 53", "--sky": "#BEF264", "--sky-rgb": "190, 242, 100", "--sky-soft": "#D9F99D", "--sky-light": "#ECFCCB" } },
     teal: { name: "Бирюза", vars: { "--accent": "#2DD4BF", "--accent-ink": "#04201C", "--accent-hover": "#14B8A6", "--accent-rgb": "45, 212, 191", "--sky": "#5EEAD4", "--sky-rgb": "94, 234, 212", "--sky-soft": "#99F6E4", "--sky-light": "#CCFBF1" } },
     red: { name: "Красная", vars: { "--accent": "#F87171", "--accent-ink": "#240808", "--accent-hover": "#EF4444", "--accent-rgb": "248, 113, 113", "--sky": "#FCA5A5", "--sky-rgb": "252, 165, 165", "--sky-soft": "#FECACA", "--sky-light": "#FEE2E2" } },
-    graphite: { name: "Графит", vars: { "--accent": "#E5E7EB", "--accent-ink": "#0B0C0E", "--accent-hover": "#D1D5DB", "--accent-rgb": "229, 231, 235", "--sky": "#9CA3AF", "--sky-rgb": "156, 163, 175", "--sky-soft": "#D1D5DB", "--sky-light": "#F3F4F6" } }
+    graphite: { name: "Графит", vars: { "--accent": "#E5E7EB", "--accent-ink": "#0B0C0E", "--accent-hover": "#D1D5DB", "--accent-rgb": "229, 231, 235", "--sky": "#9CA3AF", "--sky-rgb": "156, 163, 175", "--sky-soft": "#D1D5DB", "--sky-light": "#F3F4F6" } },
+    nord: { name: "Nord", vars: { "--accent": "#88C0D0", "--accent-ink": "#102027", "--accent-hover": "#81A1C1", "--accent-rgb": "136, 192, 208", "--sky": "#81A1C1", "--sky-rgb": "129, 161, 193", "--sky-soft": "#8FBCBB", "--sky-light": "#D8DEE9" } },
+    dracula: { name: "Dracula", vars: { "--accent": "#BD93F9", "--accent-ink": "#150A25", "--accent-hover": "#A97CEC", "--accent-rgb": "189, 147, 249", "--sky": "#FF79C6", "--sky-rgb": "255, 121, 198", "--sky-soft": "#8BE9FD", "--sky-light": "#F8F8F2" } },
+    tokyonight: { name: "Tokyo Night", vars: { "--accent": "#7AA2F7", "--accent-ink": "#071226", "--accent-hover": "#5E8DE8", "--accent-rgb": "122, 162, 247", "--sky": "#BB9AF7", "--sky-rgb": "187, 154, 247", "--sky-soft": "#7DCFFF", "--sky-light": "#C0CAF5" } },
+    catppuccin: { name: "Catppuccin", vars: { "--accent": "#CBA6F7", "--accent-ink": "#160D25", "--accent-hover": "#B48BE8", "--accent-rgb": "203, 166, 247", "--sky": "#89B4FA", "--sky-rgb": "137, 180, 250", "--sky-soft": "#F5C2E7", "--sky-light": "#CDD6F4" } },
+    onedark: { name: "One Dark", vars: { "--accent": "#61AFEF", "--accent-ink": "#06121F", "--accent-hover": "#4B9CE0", "--accent-rgb": "97, 175, 239", "--sky": "#C678DD", "--sky-rgb": "198, 120, 221", "--sky-soft": "#56B6C2", "--sky-light": "#ABB2BF" } },
+    monokai: { name: "Monokai", vars: { "--accent": "#A6E22E", "--accent-ink": "#101A03", "--accent-hover": "#8BC91F", "--accent-rgb": "166, 226, 46", "--sky": "#66D9EF", "--sky-rgb": "102, 217, 239", "--sky-soft": "#FD971F", "--sky-light": "#F8F8F2" } },
+    gruvbox: { name: "Gruvbox", vars: { "--accent": "#FABD2F", "--accent-ink": "#1A1405", "--accent-hover": "#E0A726", "--accent-rgb": "250, 189, 47", "--sky": "#83A598", "--sky-rgb": "131, 165, 152", "--sky-soft": "#FE8019", "--sky-light": "#EBDBB2" } },
+    solarized: { name: "Solarized", vars: { "--accent": "#268BD2", "--accent-ink": "#03131F", "--accent-hover": "#1F78B8", "--accent-rgb": "38, 139, 210", "--sky": "#2AA198", "--sky-rgb": "42, 161, 152", "--sky-soft": "#B58900", "--sky-light": "#93A1A1" } },
+    githubdark: { name: "GitHub Dark", vars: { "--accent": "#58A6FF", "--accent-ink": "#061426", "--accent-hover": "#3C8CEC", "--accent-rgb": "88, 166, 255", "--sky": "#79C0FF", "--sky-rgb": "121, 192, 255", "--sky-soft": "#A5D6FF", "--sky-light": "#C9D1D9" } }
   };
   var themeRoot = document.documentElement;
   var themeOptions = document.querySelectorAll(".theme-option");
