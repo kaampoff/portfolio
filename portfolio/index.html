@@ -546,6 +546,23 @@
   .project-site .module-body p { max-width: 52ch; }
   .project-site .project-links { margin-top: auto; padding-top: 6px; }
 
+  .project-groups { display: flex; flex-direction: column; gap: clamp(30px, 4vw, 44px); }
+  .project-group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .project-group-num { color: var(--accent); font-size: 11px; letter-spacing: 0.08em; }
+  .project-group-title { margin: 0; font-size: 1.15rem; line-height: 1.2; letter-spacing: -0.02em; font-weight: 620; }
+  .project-group-note { margin-left: auto; color: var(--text-secondary); font-size: 10.5px; }
+  .project-group .project-flag { margin-bottom: 0; }
+  .project-group .project-site { margin-top: 0; }
+  .project-group .project-secret { margin-top: 0; margin-bottom: 0; }
+
   /* Stack explorer */
   .stack-head { margin-bottom: 30px; }
   .stack-explorer {
@@ -1334,6 +1351,13 @@
         <p class="lead">Флагманский проект - Slotar. Для него я сделал отдельный сайт с обзором, руководством и установкой. Второй проект сейчас в закрытой разработке. Помимо них делаю сайты и веб-интерфейсы под задачи заказчика.</p>
       </div>
 
+      <div class="project-groups">
+        <section class="project-group" aria-labelledby="group-apps">
+          <div class="project-group-head">
+            <span class="project-group-num mono">01</span>
+            <h3 id="group-apps" class="project-group-title">Приложение</h3>
+            <span class="project-group-note mono">Windows 10 / 11</span>
+          </div>
       <article class="project project-flag" id="project-slotar" aria-labelledby="slotar-title">
         <div class="gallery" aria-label="Галерея Slotar">
           <div class="gallery-main">
@@ -1365,7 +1389,14 @@
           </div>
         </div>
       </article>
+        </section>
 
+        <section class="project-group" aria-labelledby="group-modules">
+          <div class="project-group-head">
+            <span class="project-group-num mono">02</span>
+            <h3 id="group-modules" class="project-group-title">Модули Slotar</h3>
+            <span class="project-group-note mono">Внутри приложения</span>
+          </div>
       <div class="bento-row">
         <article class="project module" aria-labelledby="slx-title">
           <div class="module-media">
@@ -1394,7 +1425,14 @@
           </div>
         </article>
       </div>
+        </section>
 
+        <section class="project-group" aria-labelledby="group-sites">
+          <div class="project-group-head">
+            <span class="project-group-num mono">03</span>
+            <h3 id="group-sites" class="project-group-title">Сайты</h3>
+            <span class="project-group-note mono">Веб-интерфейсы</span>
+          </div>
       <article class="project module project-site" aria-labelledby="slotar-site-title">
         <div class="module-media">
           <img src="assets/shots/slotar-site.png" width="1440" height="900" alt="Главная страница сайта Slotar">
@@ -1412,7 +1450,14 @@
           </div>
         </div>
       </article>
+        </section>
 
+        <section class="project-group" aria-labelledby="group-progress">
+          <div class="project-group-head">
+            <span class="project-group-num mono">04</span>
+            <h3 id="group-progress" class="project-group-title">В разработке</h3>
+            <span class="project-group-note mono">Скоро</span>
+          </div>
       <article class="project project-secret" aria-labelledby="secret-title">
         <div class="secret-visual" aria-hidden="true">
           <div class="secret-window">
@@ -1445,6 +1490,8 @@
           </div>
         </div>
       </article>
+        </section>
+      </div>
     </div>
   </section>
 
