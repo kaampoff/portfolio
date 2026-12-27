@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>kaamp — сайты и приложения для Windows</title>
-<meta name="description" content="Портфолио kaamp: сайты, веб-интерфейсы и настольные приложения для Windows на Python и Qt. 18 лет.">
+<title>Портфолио - делаю сайты и приложения для Windows</title>
+<meta name="description" content="Портфолио: делаю сайты, веб-интерфейсы и настольные приложения для Windows на Python и Qt. Мне 18 лет.">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -527,6 +527,24 @@
   .module-tag { color: var(--sky-soft); font-family: var(--mono); font-size: 11px; }
   .module p { color: var(--text-secondary); font-size: 14px; margin-bottom: 16px; max-width: 62ch; }
   .module .tags { margin-bottom: 0; }
+
+  .project-site {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    margin-top: 16px;
+  }
+  .project-site .module-media {
+    border-right: 1px solid var(--border-subtle);
+    border-bottom: 0;
+  }
+  .project-site .module-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(22px, 3vw, 30px);
+  }
+  .project-site .module-body p { max-width: 52ch; }
+  .project-site .project-links { margin-top: auto; padding-top: 6px; }
 
   /* Stack explorer */
   .stack-head { margin-bottom: 30px; }
@@ -1221,7 +1239,8 @@
   }
 
   @media (max-width: 920px) {
-    .hero-grid, .section-head, .project-flag, .project-secret, .stack-explorer, .contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-grid, .section-head, .project-flag, .project-secret, .project-site, .stack-explorer, .contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .project-site .module-media { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
     .gallery { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
     .secret-visual { border-right: 0; border-bottom: 1px solid var(--border-subtle); }
     .hero-cube { max-width: 720px; }
@@ -1274,7 +1293,7 @@
       <div>
         <div class="status"><span class="status-dot" aria-hidden="true"></span><span>Открыт к проектам · 18 лет</span></div>
         <h1 id="hero-title"><span>Делаю сайты</span><span>и приложения</span></h1>
-        <p class="hero-copy">Мне 18 лет, ник kaamp. Собираю сайты и веб-интерфейсы — от адаптивной вёрстки до логики на сервере — и пишу настольные программы для Windows на Python и Qt. Флагманский проект — Slotar.</p>
+        <p class="hero-copy">Мне 18 лет, ник kaamp. Собираю сайты и веб-интерфейсы - от адаптивной вёрстки до логики на сервере - и пишу настольные программы для Windows на Python и Qt. Флагманский проект - Slotar.</p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#projects">Смотреть проекты <span class="arrow" aria-hidden="true">↓</span></a>
           <a class="btn" href="#contacts">GitHub / Telegram <span class="arrow" aria-hidden="true">↗</span></a>
@@ -1298,7 +1317,7 @@
           </div>
         </div>
         <div class="cube-answer" id="cubeAnswer" aria-live="polite">
-          <p class="cube-answer-text is-placeholder" id="cubeAnswerText">Нажми на куб — получишь случайный ответ.</p>
+          <p class="cube-answer-text is-placeholder" id="cubeAnswerText">Нажми на куб - получишь случайный ответ.</p>
           <button class="cube-decode" id="cubeDecode" type="button" hidden>Перевести</button>
         </div>
       </aside>
@@ -1312,7 +1331,7 @@
           <p class="kicker mono" style="--kicker-color:var(--sky-soft)">Проекты</p>
           <h2 id="projects-title">Избранные проекты</h2>
         </div>
-        <p class="lead">Флагманский проект — Slotar. Второй проект сейчас в закрытой разработке. Помимо них делаю сайты и веб-интерфейсы под задачи заказчика.</p>
+        <p class="lead">Флагманский проект - Slotar. Для него я сделал отдельный сайт с обзором, руководством и установкой. Второй проект сейчас в закрытой разработке. Помимо них делаю сайты и веб-интерфейсы под задачи заказчика.</p>
       </div>
 
       <article class="project project-flag" id="project-slotar" aria-labelledby="slotar-title">
@@ -1334,7 +1353,7 @@
           <p>Пульт управления программами для тех, кто держит открытыми много приложений сразу. Включает и закрывает нужное плитками, следит за процессами и объединяет рабочие инструменты в одном окне.</p>
           <ul class="project-points">
             <li>Плитки приложений с запуском, закрытием и статусом процесса</li>
-            <li><strong>Свой аналог Soundpad</strong> — звуки с панели, виртуальный кабель и дублирование в микрофон</li>
+            <li><strong>Свой аналог Soundpad</strong> - звуки с панели, виртуальный кабель и дублирование в микрофон</li>
             <li>Скриншотер SlX, автокликер, мониторинг и пользовательские темы</li>
           </ul>
           <div class="tags" aria-label="Стек Slotar">
@@ -1375,6 +1394,24 @@
           </div>
         </article>
       </div>
+
+      <article class="project module project-site" aria-labelledby="slotar-site-title">
+        <div class="module-media">
+          <img src="assets/shots/slotar-site.png" width="1440" height="900" alt="Главная страница сайта Slotar">
+        </div>
+        <div class="module-body">
+          <div class="module-top">
+            <h3 id="slotar-site-title">Сайт Slotar</h3>
+            <span class="module-tag mono">Веб-сайт</span>
+          </div>
+          <p>Отдельный сайт приложения Slotar: обзор возможностей, руководство, установка и ссылки на релизы. Сделал его в организации slotarapp.</p>
+          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub Pages</span></div>
+          <div class="project-links">
+            <a class="btn btn-primary" href="https://slotarapp.github.io/" rel="noopener">Открыть сайт <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="btn" href="https://github.com/slotarapp/slotarapp.github.io" rel="noopener">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
 
       <article class="project project-secret" aria-labelledby="secret-title">
         <div class="secret-visual" aria-hidden="true">
@@ -1418,7 +1455,7 @@
           <p class="kicker mono" style="--kicker-color:var(--accent)">Стек</p>
           <h2 id="stack-title">Чем работаю</h2>
         </div>
-        <p class="lead">Нажмите на категорию — справа появятся навыки. Наведите на нужный навык, чтобы прочитать о нём справа.</p>
+        <p class="lead">Нажмите на категорию - справа появятся навыки. Наведите на нужный навык, чтобы прочитать о нём справа.</p>
       </div>
       <div class="stack-explorer">
         <div class="stack-cats" role="group" aria-label="Категории стека">
@@ -1551,7 +1588,7 @@
     <div><span class="mono">Кастомизация</span><strong id="themeName">Изумруд</strong></div>
     <button class="theme-reset" id="themeReset" type="button">Сброс</button>
   </div>
-  <p class="theme-panel-hint">Выберите акцент — он применится ко всему сайту и запомнится.</p>
+  <p class="theme-panel-hint">Выберите акцент - он применится ко всему сайту и запомнится.</p>
   <div class="theme-grid" role="group" aria-label="Темы сайта">
     <button class="theme-option" type="button" data-theme="emerald" aria-pressed="true" style="--option-color:#10B981;--option-glow:rgba(16,185,129,.35)"><span class="theme-swatch" aria-hidden="true"></span>Изумруд</button>
     <button class="theme-option" type="button" data-theme="blue" aria-pressed="false" style="--option-color:#60A5FA;--option-glow:rgba(96,165,250,.35)"><span class="theme-swatch" aria-hidden="true"></span>Голубая</button>
@@ -1870,7 +1907,7 @@
       var value = button.getAttribute("data-copy") || "";
       copyContactText(value, function (ok) {
         if (contactStatus) {
-          contactStatus.textContent = ok ? "Скопировано: " + value : "Не удалось скопировать — выделите текст вручную.";
+          contactStatus.textContent = ok ? "Скопировано: " + value : "Не удалось скопировать - выделите текст вручную.";
           contactStatus.classList.toggle("is-copied", ok);
         }
       });
@@ -1942,15 +1979,15 @@
   var secretLastFocus = null;
   var secretGuideText = [
     "Секретное окно",
-    "Нажми «Пасхалка» 18 раз в терминале внизу — откроется полноэкранный сигнал.",
+    "Нажми «Пасхалка» 18 раз в терминале внизу - откроется полноэкранный сигнал.",
     "",
     "Командная строка",
-    "Кликни по слову terminal в шапке терминала — появится поле ввода.",
+    "Кликни по слову terminal в шапке терминала - появится поле ввода.",
     "Команды: help, dig, use <слово>, open manual, whoami, clear, exit.",
     "",
     "Путь",
     "1. Сигнал: Base64 → ROT13. Внутри будет подсказка про куб и HEX.",
-    "2. На кубе поймай ответ-баг и нажми «Перевести» — получится IT-слово.",
+    "2. На кубе поймай ответ-баг и нажми «Перевести» - получится IT-слово.",
     "3. В терминале введи: use <слово>.",
     "4. Расшифруй HEX-слой и выполни финальную команду.",
     "5. После open manual этап 1 пройден. Следующий адрес зашифрован в Base64, а код перехода спрятан в кубе на первом экране.",
@@ -1960,7 +1997,7 @@
   ].join("\n");
 
   function buildManualText() {
-    var lastWord = secretProgress.words.length ? secretProgress.words[secretProgress.words.length - 1] : "—";
+    var lastWord = secretProgress.words.length ? secretProgress.words[secretProgress.words.length - 1] : "-";
     return [
       "STAGE 01 COMPLETE",
       "",
@@ -1970,12 +2007,12 @@
       "Следующий адрес (Base64):",
       NEXT_SITE_CIPHER,
       "",
-      "Код перехода зашифрован на первом экране — нажми на куб.",
+      "Код перехода зашифрован на первом экране - нажми на куб.",
       "Расшифруй его и введи на следующем сайте.",
       "",
       "Секретная тема Classified уже доступна в панели кастомизации.",
       "",
-      "— kaamp"
+      "- kaamp"
     ].join("\n");
   }
 
@@ -2190,7 +2227,7 @@
         } else if (secretProgress.stage === 2) {
           replyTerminal("декодируй HEX-слой и введи: open manual.");
         } else {
-          replyTerminal("этап 1 пройден. ищи следующий адрес в мануале и код перехода — в кубе на первом экране.");
+          replyTerminal("этап 1 пройден. ищи следующий адрес в мануале и код перехода - в кубе на первом экране.");
         }
       } else if (cmd === "use") {
         var word = parts[1] ? parts[1].toLowerCase() : "";
