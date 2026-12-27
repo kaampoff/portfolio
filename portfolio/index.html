@@ -531,7 +531,7 @@
   .project-site {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    margin-top: 16px;
+    margin-top: 0;
   }
   .project-site .module-media {
     border-right: 1px solid var(--border-subtle);
@@ -546,22 +546,42 @@
   .project-site .module-body p { max-width: 52ch; }
   .project-site .project-links { margin-top: auto; padding-top: 6px; }
 
-  .project-groups { display: flex; flex-direction: column; gap: clamp(30px, 4vw, 44px); }
-  .project-group-head {
-    display: flex;
+  .project-tabs {
+    display: inline-flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 10px;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border-subtle);
+    gap: 6px;
+    padding: 5px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    background: var(--bg-surface);
   }
-  .project-group-num { color: var(--accent); font-size: 11px; letter-spacing: 0.08em; }
-  .project-group-title { margin: 0; font-size: 1.15rem; line-height: 1.2; letter-spacing: -0.02em; font-weight: 620; }
-  .project-group-note { margin-left: auto; color: var(--text-secondary); font-size: 10.5px; }
-  .project-group .project-flag { margin-bottom: 0; }
-  .project-group .project-site { margin-top: 0; }
-  .project-group .project-secret { margin-top: 0; margin-bottom: 0; }
+  .project-tab {
+    min-height: 38px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+  }
+  .project-tab:hover { color: var(--text-primary); background: var(--bg-surface-hover); }
+  .project-tab[aria-selected="true"] {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .project-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .project-panel[hidden] { display: none; }
+  .project-panel { animation: projectPanelIn 280ms ease both; }
+  @keyframes projectPanelIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
   /* Stack explorer */
   .stack-head { margin-bottom: 30px; }
@@ -1351,13 +1371,12 @@
         <p class="lead">Флагманский проект - Slotar. Для него я сделал отдельный сайт с обзором, руководством и установкой. Второй проект сейчас в закрытой разработке. Помимо них делаю сайты и веб-интерфейсы под задачи заказчика.</p>
       </div>
 
-      <div class="project-groups">
-        <section class="project-group" aria-labelledby="group-apps">
-          <div class="project-group-head">
-            <span class="project-group-num mono">01</span>
-            <h3 id="group-apps" class="project-group-title">Приложение</h3>
-            <span class="project-group-note mono">Windows 10 / 11</span>
-          </div>
+      <div class="project-tabs" role="tablist" aria-label="Категории проектов">
+        <button class="project-tab" type="button" role="tab" id="projectTabApps" aria-controls="projectPanelApps" aria-selected="true">Приложения</button>
+        <button class="project-tab" type="button" role="tab" id="projectTabSites" aria-controls="projectPanelSites" aria-selected="false" tabindex="-1">Сайты</button>
+      </div>
+
+      <div class="project-panel" id="projectPanelApps" role="tabpanel" aria-labelledby="projectTabApps">
       <article class="project project-flag" id="project-slotar" aria-labelledby="slotar-title">
         <div class="gallery" aria-label="Галерея Slotar">
           <div class="gallery-main">
@@ -1389,14 +1408,7 @@
           </div>
         </div>
       </article>
-        </section>
 
-        <section class="project-group" aria-labelledby="group-modules">
-          <div class="project-group-head">
-            <span class="project-group-num mono">02</span>
-            <h3 id="group-modules" class="project-group-title">Модули Slotar</h3>
-            <span class="project-group-note mono">Внутри приложения</span>
-          </div>
       <div class="bento-row">
         <article class="project module" aria-labelledby="slx-title">
           <div class="module-media">
@@ -1425,39 +1437,7 @@
           </div>
         </article>
       </div>
-        </section>
 
-        <section class="project-group" aria-labelledby="group-sites">
-          <div class="project-group-head">
-            <span class="project-group-num mono">03</span>
-            <h3 id="group-sites" class="project-group-title">Сайты</h3>
-            <span class="project-group-note mono">Веб-интерфейсы</span>
-          </div>
-      <article class="project module project-site" aria-labelledby="slotar-site-title">
-        <div class="module-media">
-          <img src="assets/shots/slotar-site.png" width="1440" height="900" alt="Главная страница сайта Slotar">
-        </div>
-        <div class="module-body">
-          <div class="module-top">
-            <h3 id="slotar-site-title">Сайт Slotar</h3>
-            <span class="module-tag mono">Веб-сайт</span>
-          </div>
-          <p>Отдельный сайт приложения Slotar: обзор возможностей, руководство, установка и ссылки на релизы. Сделал его в организации slotarapp.</p>
-          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub Pages</span></div>
-          <div class="project-links">
-            <a class="btn btn-primary" href="https://slotarapp.github.io/" rel="noopener">Открыть сайт <span class="arrow" aria-hidden="true">↗</span></a>
-            <a class="btn" href="https://github.com/slotarapp/slotarapp.github.io" rel="noopener">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </article>
-        </section>
-
-        <section class="project-group" aria-labelledby="group-progress">
-          <div class="project-group-head">
-            <span class="project-group-num mono">04</span>
-            <h3 id="group-progress" class="project-group-title">В разработке</h3>
-            <span class="project-group-note mono">Скоро</span>
-          </div>
       <article class="project project-secret" aria-labelledby="secret-title">
         <div class="secret-visual" aria-hidden="true">
           <div class="secret-window">
@@ -1490,7 +1470,26 @@
           </div>
         </div>
       </article>
-        </section>
+      </div>
+
+      <div class="project-panel" id="projectPanelSites" role="tabpanel" aria-labelledby="projectTabSites" hidden>
+      <article class="project module project-site" aria-labelledby="slotar-site-title">
+        <div class="module-media">
+          <img src="assets/shots/slotar-site.png" width="1440" height="900" alt="Главная страница сайта Slotar">
+        </div>
+        <div class="module-body">
+          <div class="module-top">
+            <h3 id="slotar-site-title">Сайт Slotar</h3>
+            <span class="module-tag mono">Веб-сайт</span>
+          </div>
+          <p>Отдельный сайт приложения Slotar: обзор возможностей, руководство, установка и ссылки на релизы. Сделал его в организации slotarapp.</p>
+          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub Pages</span></div>
+          <div class="project-links">
+            <a class="btn btn-primary" href="https://slotarapp.github.io/" rel="noopener">Открыть сайт <span class="arrow" aria-hidden="true">↗</span></a>
+            <a class="btn" href="https://github.com/slotarapp/slotarapp.github.io" rel="noopener">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
       </div>
     </div>
   </section>
@@ -2735,6 +2734,32 @@
 
     applyCubeRotation();
   }
+
+  /* ---------- Вкладки проектов ---------- */
+  var projectTabs = Array.prototype.slice.call(document.querySelectorAll(".project-tab"));
+  var projectPanels = {
+    projectTabApps: document.getElementById("projectPanelApps"),
+    projectTabSites: document.getElementById("projectPanelSites")
+  };
+  function selectProjectTab(tab, focus) {
+    projectTabs.forEach(function (item) {
+      var selected = item === tab;
+      item.setAttribute("aria-selected", selected ? "true" : "false");
+      item.tabIndex = selected ? 0 : -1;
+      var panel = projectPanels[item.id];
+      if (panel) panel.hidden = !selected;
+    });
+    if (focus) tab.focus();
+  }
+  projectTabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { selectProjectTab(tab, false); });
+    tab.addEventListener("keydown", function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      var nextIndex = (index + (event.key === "ArrowRight" ? 1 : -1) + projectTabs.length) % projectTabs.length;
+      selectProjectTab(projectTabs[nextIndex], true);
+    });
+  });
 
   /* ---------- Появление секций при прокрутке ---------- */
   document.documentElement.classList.add("js-anim");
