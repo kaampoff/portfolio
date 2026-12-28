@@ -583,6 +583,140 @@
     to { opacity: 1; transform: translateY(0); }
   }
 
+  .project-soon {
+    border-style: dashed;
+    background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.08), transparent 52%), var(--bg-surface);
+  }
+  .project-soon .project-body {
+    min-height: 260px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: clamp(36px, 7vw, 72px) clamp(22px, 4vw, 40px);
+  }
+  .project-soon .project-body p { margin-bottom: 20px; }
+  .project-soon .tags { justify-content: center; margin-bottom: 0; }
+
+  /* Image lightbox */
+  .shot-open {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: zoom-in;
+    text-align: inherit;
+  }
+  .shot-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .shot-zoom {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 5px;
+    background: rgba(4, 6, 10, 0.78);
+    color: #fff;
+    font-size: 10px;
+    opacity: 0;
+    transform: translateY(-3px);
+    transition: opacity 160ms ease, transform 160ms ease;
+    pointer-events: none;
+  }
+  .shot-open:hover .shot-zoom,
+  .shot-open:focus-visible .shot-zoom { opacity: 1; transform: translateY(0); }
+  .image-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 2200;
+    display: grid;
+    place-items: center;
+    padding: clamp(10px, 2.5vw, 28px);
+    background: rgba(4, 6, 10, 0.94);
+    backdrop-filter: blur(12px);
+    overflow: auto;
+  }
+  .image-lightbox[hidden] { display: none; }
+  .image-lightbox.is-open .image-lightbox-dialog { animation: secretIn 280ms cubic-bezier(.2, .7, .2, 1) both; }
+  .image-lightbox-dialog {
+    width: min(1500px, 100%);
+    max-height: calc(100dvh - 20px);
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: #0b0d12;
+    overflow: hidden;
+    box-shadow: 0 30px 100px -40px rgba(0, 0, 0, 0.95);
+  }
+  .image-lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(var(--sky-rgb), 0.05);
+  }
+  .image-lightbox-caption {
+    color: var(--sky-light);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .image-lightbox-actions { display: flex; gap: 8px; flex: none; }
+  .image-lightbox-btn {
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    cursor: pointer;
+    transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+  }
+  .image-lightbox-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), 0.09); }
+  .image-lightbox-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .image-lightbox-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: auto;
+    padding: 14px;
+    background: #08090c;
+  }
+  .image-lightbox-stage img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 170px);
+    cursor: zoom-in;
+    border-radius: 4px;
+    box-shadow: 0 18px 60px -26px rgba(0, 0, 0, 0.9);
+  }
+  .image-lightbox-stage.is-zoomed { justify-content: flex-start; }
+  .image-lightbox-stage.is-zoomed img {
+    max-width: none;
+    max-height: none;
+    cursor: zoom-out;
+  }
+  .image-lightbox-hint {
+    margin: 0;
+    padding: 9px 14px 11px;
+    border-top: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
+    font-size: 10.5px;
+    text-align: center;
+  }
+  html.lightbox-open, html.lightbox-open body { overflow: hidden; }
+
   /* Stack explorer */
   .stack-head { margin-bottom: 30px; }
   .stack-explorer {
@@ -1380,7 +1514,10 @@
       <article class="project project-flag" id="project-slotar" aria-labelledby="slotar-title">
         <div class="gallery" aria-label="Галерея Slotar">
           <div class="gallery-main">
-            <img id="galleryImg" src="assets/shots/start.png" width="1440" height="900" alt="Главный экран Slotar">
+            <button class="shot-open" type="button" id="galleryOpen" data-caption="Главная · плитки приложений" aria-label="Открыть скриншот: Главная · плитки приложений">
+              <img id="galleryImg" src="assets/shots/start.png" width="1440" height="900" alt="Главный экран Slotar">
+              <span class="shot-zoom mono" aria-hidden="true">Открыть ↗</span>
+            </button>
             <div class="gallery-caption"><span id="galleryCaption">Главная · плитки приложений</span><span class="mono">1440 × 900</span></div>
           </div>
           <div class="thumbs" role="group" aria-label="Выбор экрана Slotar">
@@ -1404,6 +1541,7 @@
           </div>
           <div class="project-links">
             <a class="btn btn-primary" href="https://github.com/kaampoff/Slotar/releases/download/v2.7.1/SlotarSetup.exe">Скачать <span class="arrow" aria-hidden="true">↓</span></a>
+            <a class="btn" href="https://slotarapp.github.io/" rel="noopener">Сайт <span class="arrow" aria-hidden="true">↗</span></a>
             <a class="btn" href="https://github.com/kaampoff/Slotar">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
           </div>
         </div>
@@ -1412,7 +1550,10 @@
       <div class="bento-row">
         <article class="project module" aria-labelledby="slx-title">
           <div class="module-media">
-            <img src="assets/shots/slx.png" width="1440" height="900" alt="Оверлей SlX с выделением области экрана">
+            <button class="shot-open" type="button" data-caption="SlX · оверлей выделения области" aria-label="Открыть скриншот SlX">
+              <img src="assets/shots/slx.png" width="1440" height="900" alt="Оверлей SlX с выделением области экрана">
+              <span class="shot-zoom mono" aria-hidden="true">Открыть ↗</span>
+            </button>
           </div>
           <div class="module-body">
             <div class="module-top">
@@ -1425,7 +1566,10 @@
         </article>
         <article class="project module" aria-labelledby="soundpad-title">
           <div class="module-media">
-            <img src="assets/shots/soundpad.png" width="1440" height="900" alt="Экран саундпада Slotar">
+            <button class="shot-open" type="button" data-caption="Саундпад · звуки и микрофон" aria-label="Открыть скриншот саундпада">
+              <img src="assets/shots/soundpad.png" width="1440" height="900" alt="Экран саундпада Slotar">
+              <span class="shot-zoom mono" aria-hidden="true">Открыть ↗</span>
+            </button>
           </div>
           <div class="module-body">
             <div class="module-top">
@@ -1473,23 +1617,16 @@
       </div>
 
       <div class="project-panel" id="projectPanelSites" role="tabpanel" aria-labelledby="projectTabSites" hidden>
-      <article class="project module project-site" aria-labelledby="slotar-site-title">
-        <div class="module-media">
-          <img src="assets/shots/slotar-site.png" width="1440" height="900" alt="Главная страница сайта Slotar">
-        </div>
-        <div class="module-body">
-          <div class="module-top">
-            <h3 id="slotar-site-title">Сайт Slotar</h3>
-            <span class="module-tag mono">Веб-сайт</span>
+        <article class="project project-soon" aria-labelledby="sites-soon-title">
+          <div class="project-body">
+            <span class="project-type mono">Раздел в разработке</span>
+            <h3 id="sites-soon-title">В разработке</h3>
+            <p>Сейчас работаю над новыми сайтами и лендингами. Первые работы добавлю сюда после запуска.</p>
+            <div class="tags" aria-label="Статус раздела">
+              <span>Скоро</span><span>В работе</span>
+            </div>
           </div>
-          <p>Отдельный сайт приложения Slotar: обзор возможностей, руководство, установка и ссылки на релизы. Сделал его в организации slotarapp.</p>
-          <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub Pages</span></div>
-          <div class="project-links">
-            <a class="btn btn-primary" href="https://slotarapp.github.io/" rel="noopener">Открыть сайт <span class="arrow" aria-hidden="true">↗</span></a>
-            <a class="btn" href="https://github.com/slotarapp/slotarapp.github.io" rel="noopener">GitHub <span class="arrow" aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </article>
+        </article>
       </div>
     </div>
   </section>
@@ -1658,6 +1795,22 @@
   </div>
 </div>
 
+<div class="image-lightbox" id="imageLightbox" hidden>
+  <div class="image-lightbox-dialog" role="dialog" aria-modal="true" aria-labelledby="imageLightboxCaption">
+    <div class="image-lightbox-bar">
+      <span class="image-lightbox-caption mono" id="imageLightboxCaption"></span>
+      <div class="image-lightbox-actions">
+        <button class="image-lightbox-btn mono" id="imageLightboxZoom" type="button">Увеличить</button>
+        <button class="image-lightbox-btn mono" id="imageLightboxClose" type="button">Закрыть ×</button>
+      </div>
+    </div>
+    <div class="image-lightbox-stage" id="imageLightboxStage">
+      <img id="imageLightboxImg" alt="">
+    </div>
+    <p class="image-lightbox-hint mono">Клик по снимку — увеличить или уменьшить · Esc — закрыть</p>
+  </div>
+</div>
+
 <div class="secret-overlay" id="secretOverlay" hidden>
   <div class="secret-window" role="dialog" aria-modal="true" aria-labelledby="secretTitle">
     <div class="secret-topbar">
@@ -1677,6 +1830,7 @@
   var thumbs = document.querySelectorAll(".thumb");
   var mainImg = document.getElementById("galleryImg");
   var caption = document.getElementById("galleryCaption");
+  var galleryOpen = document.getElementById("galleryOpen");
 
   thumbs.forEach(function (thumb) {
     thumb.addEventListener("click", function () {
@@ -1688,10 +1842,84 @@
         mainImg.alt = text;
       }
       if (caption) caption.textContent = text;
+      if (galleryOpen && src) {
+        galleryOpen.setAttribute("data-caption", text);
+        galleryOpen.setAttribute("aria-label", "Открыть скриншот: " + text);
+      }
       thumbs.forEach(function (other) {
         other.setAttribute("aria-pressed", other === thumb ? "true" : "false");
       });
     });
+  });
+
+  var lightbox = document.getElementById("imageLightbox");
+  var lightboxImg = document.getElementById("imageLightboxImg");
+  var lightboxStage = document.getElementById("imageLightboxStage");
+  var lightboxCaption = document.getElementById("imageLightboxCaption");
+  var lightboxZoom = document.getElementById("imageLightboxZoom");
+  var lightboxClose = document.getElementById("imageLightboxClose");
+  var lightboxLastFocus = null;
+
+  function setLightboxZoom(zoomed) {
+    if (!lightboxStage || !lightboxImg) return;
+    lightboxStage.classList.toggle("is-zoomed", !!zoomed);
+    lightboxImg.classList.toggle("is-zoomed", !!zoomed);
+    if (lightboxZoom) lightboxZoom.textContent = zoomed ? "Уменьшить" : "Увеличить";
+    if (!zoomed) {
+      lightboxStage.scrollTop = 0;
+      lightboxStage.scrollLeft = 0;
+    }
+  }
+
+  function openLightbox(button) {
+    if (!lightbox || !lightboxImg) return;
+    var source = button.querySelector("img");
+    if (!source) return;
+    lightboxLastFocus = document.activeElement;
+    lightboxImg.src = source.currentSrc || source.src;
+    lightboxImg.alt = source.alt || "";
+    if (lightboxCaption) lightboxCaption.textContent = button.getAttribute("data-caption") || source.alt || "";
+    setLightboxZoom(false);
+    lightbox.hidden = false;
+    lightbox.classList.remove("is-open");
+    void lightbox.offsetWidth;
+    lightbox.classList.add("is-open");
+    document.documentElement.classList.add("lightbox-open");
+    if (lightboxClose) lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    lightbox.classList.remove("is-open");
+    document.documentElement.classList.remove("lightbox-open");
+    if (lightboxImg) lightboxImg.removeAttribute("src");
+    if (lightboxLastFocus && lightboxLastFocus.focus) {
+      try { lightboxLastFocus.focus(); } catch (err) {}
+    }
+  }
+
+  document.querySelectorAll(".shot-open").forEach(function (button) {
+    button.addEventListener("click", function () { openLightbox(button); });
+  });
+  if (lightboxZoom) {
+    lightboxZoom.addEventListener("click", function () {
+      setLightboxZoom(!(lightboxStage && lightboxStage.classList.contains("is-zoomed")));
+    });
+  }
+  if (lightboxImg) {
+    lightboxImg.addEventListener("click", function () {
+      setLightboxZoom(!(lightboxStage && lightboxStage.classList.contains("is-zoomed")));
+    });
+  }
+  if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+  if (lightbox) {
+    lightbox.addEventListener("click", function (event) {
+      if (event.target === lightbox) closeLightbox();
+    });
+  }
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
   });
 
   var stackData = {
